@@ -607,7 +607,7 @@
             }
         }
         const _origShowTool = window.showToolWidget;
-        window.showToolWidget = function(type, arg) { if (type === 'pomodoro') return _origShowTool('timer', 25); if (['notes', 'converter', 'expenses'].includes(type)) return extraTool(type); return _origShowTool(type, arg); };
+        window.showToolWidget = function(type, arg) { if (type === 'materials') return materialsTool(); if (type === 'pomodoro') return _origShowTool('timer', 25); if (['notes', 'converter', 'expenses'].includes(type)) return extraTool(type); return _origShowTool(type, arg); };
 
         
         let useWhisper = false, wRec = null, wStream = null, wCancel = false, micOk = false;
@@ -678,6 +678,85 @@
             else if (await ensureMicPermission()) appendMessage('Rendszer', 'A mikrofon rendben működik.', 'system', false);
         }
 
+        
+        const LIBS = { pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', pdfw: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', zip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js' };
+        const STUDY = { sum: 'Készíts rendezett, tömör jegyzetet (fejezetcímek, kulcspontok, definíciók) a következő tananyagból. Hivatkozz az oldal/dia számokra.', quiz: 'Készíts 5 kérdéses feleletválasztós kvízt a következő tananyagból (használd a kvíz eszközt).', terms: 'Gyűjtsd ki a legfontosabb fogalmakat rövid magyarázattal, táblázatban.', exam: 'Írj 8 vizsgakérdést rövid válaszelvárással a tananyagból, nehézség szerint rendezve.' };
+        const STUDY_LABEL = { sum: 'Jegyzet', quiz: 'Kvíz', terms: 'Fogalmak', exam: 'Vizsgakérdések' };
+        function loadLib(u) { return new Promise((res, rej) => { const old = document.querySelector(`script[src="${u}"]`); if (old && old.dataset.ok) return res(); const s = old || document.createElement('script'); s.src = u; s.onload = () => { s.dataset.ok = 1; res(); }; s.onerror = () => rej(new Error('A könyvtár nem tölthető be (nincs internet?)')); if (!old) document.head.appendChild(s); }); }
+        function idb() { return new Promise((res, rej) => { const r = indexedDB.open('botoStudy', 1); r.onupgradeneeded = () => r.result.createObjectStore('mats', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+        async function idbAll() { try { const db = await idb(); return await new Promise(res => { const q = db.transaction('mats').objectStore('mats').getAll(); q.onsuccess = () => res(q.result); q.onerror = () => res([]); }); } catch (e) { return []; } }
+        async function idbPut(m) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('mats', 'readwrite'); t.objectStore('mats').put(m); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+        async function idbDel(id) { const db = await idb(); return new Promise(res => { const t = db.transaction('mats', 'readwrite'); t.objectStore('mats').delete(id); t.oncomplete = res; }); }
+        async function parsePdf(buf) {
+            await loadLib(LIBS.pdf);
+            if (!pdfjsLib.GlobalWorkerOptions.workerSrc) { const w = await (await fetch(LIBS.pdfw)).text(); pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([w], { type: 'text/javascript' })); }
+            const pdf = await pdfjsLib.getDocument({ data: buf }).promise; const out = [];
+            for (let i = 1; i <= pdf.numPages; i++) { const tc = await (await pdf.getPage(i)).getTextContent(); out.push({ l: i + '. oldal', t: tc.items.map(x => x.str).join(' ').replace(/\s+/g, ' ').trim() }); }
+            return out;
+        }
+        async function parseOffice(buf, kind) {
+            await loadLib(LIBS.zip); const z = await JSZip.loadAsync(buf); const dp = new DOMParser();
+            const txt = async (p, tag) => [...dp.parseFromString(await z.file(p).async('string'), 'application/xml').getElementsByTagName(tag)].map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
+            const out = [];
+            if (kind === 'pptx') {
+                const num = n => parseInt(n.match(/\d+/g).pop());
+                const names = Object.keys(z.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => num(a) - num(b));
+                for (const n of names) { let t = await txt(n, 'a:t'); const np = 'ppt/notesSlides/notesSlide' + num(n) + '.xml'; if (z.file(np)) { const nt = await txt(np, 'a:t'); if (nt) t += ' [Jegyzet: ' + nt + ']'; } out.push({ l: num(n) + '. dia', t }); }
+                return out;
+            }
+            const x = dp.parseFromString(await z.file('word/document.xml').async('string'), 'application/xml');
+            const ps = [...x.getElementsByTagName('w:p')].map(p => [...p.getElementsByTagName('w:t')].map(n => n.textContent).join('')).filter(Boolean);
+            let cur = '', i = 1; for (const p of ps) { cur += p + '\n'; if (cur.length > 1500) { out.push({ l: 'szakasz ' + i++, t: cur.trim() }); cur = ''; } }
+            if (cur.trim()) out.push({ l: 'szakasz ' + i, t: cur.trim() }); return out;
+        }
+        window.addMaterial = async function(file) {
+            try {
+                appendMessage('Rendszer', 'Feldolgozás: ' + file.name, 'system', false);
+                const ext = file.name.split('.').pop().toLowerCase(); let ch;
+                if (ext === 'pdf') ch = await parsePdf(await file.arrayBuffer());
+                else if (ext === 'pptx' || ext === 'docx') ch = await parseOffice(await file.arrayBuffer(), ext);
+                else if (ext === 'txt' || ext === 'md') { const t = await file.text(); ch = []; for (let i = 0; i < t.length; i += 1500) ch.push({ l: 'rész ' + (i / 1500 + 1), t: t.slice(i, i + 1500) }); }
+                else throw new Error('Nem támogatott formátum (PDF, PPTX, DOCX, TXT, MD).');
+                const out = []; ch.forEach(c => { for (let i = 0; i < c.t.length; i += 1800) out.push({ l: c.t.length > 1800 ? c.l + ' (' + (i / 1800 + 1) + ')' : c.l, t: c.t.slice(i, i + 1800) }); });
+                const chars = out.reduce((s, c) => s + c.t.length, 0);
+                if (chars < 50) throw new Error('Nem található kinyerhető szöveg (szkennelt PDF? ahhoz OCR kellene).');
+                const m = { id: Date.now() + '-' + Math.floor(Math.random() * 1e4), name: file.name, chunks: out, chars, active: true, date: Date.now(), pages: ch.length };
+                await idbPut(m); (window.__mats = window.__mats || []).push(m);
+                appendMessage('Rendszer', 'Tananyag betöltve: ' + file.name + ' (' + ch.length + ' oldal/dia, ' + chars + ' karakter)', 'system', false); renderMaterials();
+            } catch (e) { appendMessage('Rendszerhiba', 'Feldolgozási hiba: ' + e.message, 'error', false); }
+        };
+        function sampleText(m, max) { const all = m.chunks.map(c => `[${c.l}] ${c.t}`); const tot = all.reduce((s, x) => s + x.length, 0); if (tot <= max) return all.join('\n'); const k = Math.max(1, Math.floor(max / (tot / all.length))); const out = []; for (let i = 0; i < k; i++) out.push(all[Math.floor(i * all.length / k)]); return out.join('\n'); }
+        function studyContext(q) {
+            const act = (window.__mats || []).filter(m => m.active); if (!act.length || q.includes('\n\nTananyag (')) return '';
+            const stems = [...new Set(q.slice(0, 500).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 4).map(w => w.slice(0, 5)))]; const sc = [];
+            act.forEach(m => m.chunks.forEach(c => { const t = c.t.toLowerCase(); let s = 0; stems.forEach(st => { s += Math.min(t.split(st).length - 1, 3); }); if (s > 0) sc.push({ s, m: m.name, c }); }));
+            sc.sort((a, b) => b.s - a.s); let out = '', used = 0;
+            for (const x of sc.slice(0, 5)) { const p = `[${x.m} – ${x.c.l}]\n${x.c.t}\n`; if (used + p.length > 5000) break; out += p; used += p.length; }
+            return `\n\nAKTÍV TANANYAGOK: ${act.map(m => m.name).join(', ')}. A felhasználó ezekből tanul. Az alábbi részletek a tananyagból valók: használd őket, és hivatkozz a forrásra (név + oldal/dia). Ha a válasz nincs bennük, jelezd, hogy általános tudásból válaszolsz.\n${out}`;
+        }
+        function renderMaterials() {
+            const l = document.getElementById('mat-list'); if (!l) return; const ms = window.__mats || [];
+            if (!ms.length) { l.innerHTML = '<div class="text-xs text-neutral-500 text-center py-2">Még nincs tananyag. Használd a gombot, vagy húzd ide a fájlt.</div>'; return; }
+            const bt = (a, id, t) => `<button data-act="${a}" data-id="${id}" class="text-[0.7rem] bg-neutral-800 hover:bg-theme hover:text-black text-white px-2 py-1 rounded-lg">${t}</button>`;
+            l.innerHTML = '<div class="text-[0.65rem] text-neutral-500">A bepipált tananyagokból a chat automatikusan idéz.</div>' + ms.map(m => `<div class="bg-neutral-950 border border-neutral-800 rounded-lg p-2"><div class="flex items-center gap-2 mb-2"><input type="checkbox" data-act="tog" data-id="${m.id}" ${m.active ? 'checked' : ''}><span class="text-sm flex-1 break-all">${esc(m.name)}</span><span class="text-[0.65rem] text-neutral-500">${m.pages} old./dia</span></div><div class="flex flex-wrap gap-1">${bt('sum', m.id, 'Jegyzet')}${bt('quiz', m.id, 'Kvíz')}${bt('terms', m.id, 'Fogalmak')}${bt('exam', m.id, 'Vizsgakérdések')}${bt('del', m.id, 'Törlés')}</div></div>`).join('');
+        }
+        function materialsTool() {
+            if (document.getElementById('materials-widget')) { renderMaterials(); return; }
+            document.getElementById('tools-panel').classList.remove('hidden'); const c = document.getElementById('tools-container'); const em = document.getElementById('tools-empty-msg'); if (em) em.style.display = 'none';
+            const w = document.createElement('div'); w.id = 'materials-widget'; w.className = 'bg-neutral-900 border border-theme-dim p-[1rem] rounded-xl mb-[0.75rem] relative shadow-md';
+            w.innerHTML = `<button onclick="document.getElementById('materials-widget').remove()" class="absolute top-2 right-2 w-6 h-6 rounded-full bg-neutral-800 text-neutral-500 hover:text-red-500"><i class="fas fa-times text-xs"></i></button><h3 class="text-[0.75rem] text-neutral-400 uppercase font-bold tracking-widest mb-3"><i class="fas fa-graduation-cap mr-1 text-theme"></i> Tananyagtár</h3><input type="file" id="mat-file" multiple accept=".pdf,.pptx,.docx,.txt,.md" class="hidden"><button onclick="document.getElementById('mat-file').click()" class="w-full bg-theme text-black font-bold rounded-lg py-2 text-sm mb-2"><i class="fas fa-upload mr-2"></i>Feltöltés (PDF, PPTX, DOCX)</button><div id="mat-list" class="space-y-2"></div>`;
+            c.appendChild(w);
+            document.getElementById('mat-file').onchange = async e => { for (const f of e.target.files) await addMaterial(f); e.target.value = ''; };
+            w.addEventListener('click', async ev => {
+                const b = ev.target.closest('[data-act]'); if (!b) return; const m = (window.__mats || []).find(x => x.id === b.dataset.id); if (!m) return; const a = b.dataset.act;
+                if (a === 'del') { if (!confirm('Törli: ' + m.name + '?')) return; await idbDel(m.id); window.__mats = window.__mats.filter(x => x.id !== m.id); renderMaterials(); }
+                else if (a === 'tog') { m.active = !m.active; await idbPut(m); renderMaterials(); }
+                else { const p = STUDY[a] + '\n\nTananyag (' + m.name + '):\n' + sampleText(m, 9000); const d = STUDY_LABEL[a] + ': ' + m.name; await sendMessageFromText(p, d);
+                    const i = chatHistory.map(x => x.content).lastIndexOf(p); if (i >= 0) { chatHistory[i].content = d + ' (tananyag alapján)'; safeSet('botoHistory', JSON.stringify(chatHistory)); } }
+            });
+            renderMaterials();
+        }
+
         window.closeTool = function(toolId) {
             if(activeToolIntervals[toolId]) { clearInterval(activeToolIntervals[toolId]); delete activeToolIntervals[toolId]; }
             const el = document.getElementById(toolId);
@@ -725,6 +804,7 @@
             
             ensureApiKey();
             restoreReminders();
+            idbAll().then(a => { window.__mats = a; });
             fetchWeather();
             fetchCrypto();
 
@@ -794,6 +874,7 @@
                 
                 if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
                     const file = e.dataTransfer.files[0];
+                    if (/\.(pdf|pptx|docx)$/i.test(file.name)) { addMaterial(file); return; }
                     if (file.name.match(/\.(pdf|doc|docx|xls|xlsx|ppt|pptx|jpg|png|gif|zip|rar)$/i)) {
                         appendMessage("Rendszerhiba", `Elnézést, de a "${file.name}" egy bináris fájl. A rendszer csak egyszerű szöveges fájlok tartalmát képes beolvasni!`, "error", false);
                         return;
@@ -1151,6 +1232,7 @@ VISELKEDÉS ÉS KÓDOK:
 - Jegyzettömb: <TOOL>notes</TOOL>
 - Mértékegység-átváltó: <TOOL>converter</TOOL>
 - Költségkövető: <TOOL>expenses</TOOL>
+- Tananyagtár (feltöltött PDF/PPTX/DOCX jegyzetekhez): <TOOL>materials</TOOL>
 6. GRAFIKONOK: Ha adatokat kell vizualizálni (költségvetés, arányok), rajzolj diagramot ezzel a rejtett kóddal a válaszod végén: <CHART>Típus|Címke1:Érték1,Címke2:Érték2</CHART>. Típusok: pie (torta), bar (oszlop). Példa: <CHART>pie|Lakbér:150000,Étel:80000</CHART>.
 7. KVÍZ ÉS TANULÁS: Ha a főnök kvízt kér, KIZÁRÓLAG EZT A KÓDOT használd a kérdés feltevésére a válaszod végén:
 <QUIZ>Kérdés|Válasz1|Válasz2|Válasz3|Válasz4|HelyesVálaszSorszáma(1,2,3,4)</QUIZ>.
@@ -1952,7 +2034,7 @@ VISELKEDÉS ÉS KÓDOK:
             showLoading();
 
             try {
-                const messagesToSend = [ { role: "system", content: getSystemPrompt() }, ...chatHistory ];
+                const messagesToSend = [ { role: "system", content: getSystemPrompt() + studyContext(promptText) }, ...chatHistory ];
                 const botReply = await fetchAIResponse(messagesToSend, 0, false, liveStream);
                 hideLoading();
                 
@@ -2163,7 +2245,7 @@ VISELKEDÉS ÉS KÓDOK:
             <button onclick="showToolWidget('clock')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.75rem] px-3 py-1.5 rounded-full font-medium"><i class="fas fa-clock mr-1 text-theme"></i> Óra</button>
             <button onclick="showToolWidget('stopwatch')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.75rem] px-3 py-1.5 rounded-full font-medium"><i class="fas fa-stopwatch mr-1 text-theme"></i> Stopper</button>
             <button onclick="showToolWidget('timer', 5)" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.75rem] px-3 py-1.5 rounded-full font-medium"><i class="fas fa-hourglass-half mr-1 text-theme"></i> Időzítő</button>
-        <button onclick="showToolWidget('pomodoro')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.7rem] px-2 py-1 rounded-lg">Pomodoro</button><button onclick="showToolWidget('notes')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.7rem] px-2 py-1 rounded-lg">Jegyzet</button><button onclick="showToolWidget('converter')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.7rem] px-2 py-1 rounded-lg">Átváltó</button><button onclick="showToolWidget('expenses')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.7rem] px-2 py-1 rounded-lg">Költség</button></div>
+        <button onclick="showToolWidget('pomodoro')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.7rem] px-2 py-1 rounded-lg">Pomodoro</button><button onclick="showToolWidget('notes')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.7rem] px-2 py-1 rounded-lg">Jegyzet</button><button onclick="showToolWidget('converter')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.7rem] px-2 py-1 rounded-lg">Átváltó</button><button onclick="showToolWidget('expenses')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.7rem] px-2 py-1 rounded-lg">Költség</button><button onclick="showToolWidget('materials')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.7rem] px-2 py-1 rounded-lg"><i class="fas fa-graduation-cap mr-1"></i>Tananyag</button></div>
         <div id="tools-container" class="flex-1 overflow-y-auto p-[1rem] bg-neutral-950 flex flex-col gap-3">
             <div id="tools-empty-msg" class="text-[0.8rem] text-neutral-500 italic text-center mt-4">Válasszon egy eszközt a fenti menüből, vagy kérje meg BOTO-t.</div>
         </div>

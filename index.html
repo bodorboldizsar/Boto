@@ -679,7 +679,7 @@
         }
 
         
-        const LIBS = { pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', pdfw: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', zip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js' };
+        const LIBS = { pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', pdfw: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', zip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', tess: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js' };
         const STUDY = { sum: 'Készíts rendezett, tömör jegyzetet (fejezetcímek, kulcspontok, definíciók) a következő tananyagból. Hivatkozz az oldal/dia számokra.', quiz: 'Készíts 5 kérdéses feleletválasztós kvízt a következő tananyagból (használd a kvíz eszközt).', terms: 'Gyűjtsd ki a legfontosabb fogalmakat rövid magyarázattal, táblázatban.', exam: 'Írj 8 vizsgakérdést rövid válaszelvárással a tananyagból, nehézség szerint rendezve.' };
         const STUDY_LABEL = { sum: 'Jegyzet', quiz: 'Kvíz', terms: 'Fogalmak', exam: 'Vizsgakérdések' };
         function loadLib(u) { return new Promise((res, rej) => { const old = document.querySelector(`script[src="${u}"]`); if (old && old.dataset.ok) return res(); const s = old || document.createElement('script'); s.src = u; s.onload = () => { s.dataset.ok = 1; res(); }; s.onerror = () => rej(new Error('A könyvtár nem tölthető be (nincs internet?)')); if (!old) document.head.appendChild(s); }); }
@@ -692,6 +692,24 @@
             if (!pdfjsLib.GlobalWorkerOptions.workerSrc) { const w = await (await fetch(LIBS.pdfw)).text(); pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([w], { type: 'text/javascript' })); }
             const pdf = await pdfjsLib.getDocument({ data: buf }).promise; const out = [];
             for (let i = 1; i <= pdf.numPages; i++) { const tc = await (await pdf.getPage(i)).getTextContent(); out.push({ l: i + '. oldal', t: tc.items.map(x => x.str).join(' ').replace(/\s+/g, ' ').trim() }); }
+            if (out.filter(o => o.t.length < 30).length > out.length / 2) {
+                await loadLib(LIBS.tess);
+                const st = document.createElement('div'); st.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 z-[90] bg-neutral-900 border border-theme text-white text-sm px-4 py-2 rounded-full shadow-lg'; document.body.appendChild(st);
+                let worker;
+                try {
+                    st.textContent = 'OCR indítása (első alkalommal nyelvi adatot tölt le)...';
+                    worker = await Tesseract.createWorker('hun');
+                    for (let i = 0; i < out.length; i++) {
+                        if (out[i].t.length >= 30) continue;
+                        st.textContent = 'OCR: ' + (i + 1) + '/' + out.length + '. oldal';
+                        const pg = await pdf.getPage(i + 1); const vp = pg.getViewport({ scale: 2 });
+                        const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+                        await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+                        out[i].t = (((await worker.recognize(cv)).data.text) || '').replace(/\s+/g, ' ').trim();
+                        cv.width = cv.height = 0;
+                    }
+                } finally { if (worker) await worker.terminate(); st.remove(); }
+            }
             return out;
         }
         async function parseOffice(buf, kind) {
@@ -719,7 +737,7 @@
                 else throw new Error('Nem támogatott formátum (PDF, PPTX, DOCX, TXT, MD).');
                 const out = []; ch.forEach(c => { for (let i = 0; i < c.t.length; i += 1800) out.push({ l: c.t.length > 1800 ? c.l + ' (' + (i / 1800 + 1) + ')' : c.l, t: c.t.slice(i, i + 1800) }); });
                 const chars = out.reduce((s, c) => s + c.t.length, 0);
-                if (chars < 50) throw new Error('Nem található kinyerhető szöveg (szkennelt PDF? ahhoz OCR kellene).');
+                if (chars < 50) throw new Error('Nem található kinyerhető szöveg (az OCR sem talált olvasható szöveget; túl homályos vagy kézírásos lehet).');
                 const m = { id: Date.now() + '-' + Math.floor(Math.random() * 1e4), name: file.name, chunks: out, chars, active: true, date: Date.now(), pages: ch.length };
                 await idbPut(m); (window.__mats = window.__mats || []).push(m);
                 appendMessage('Rendszer', 'Tananyag betöltve: ' + file.name + ' (' + ch.length + ' oldal/dia, ' + chars + ' karakter)', 'system', false); renderMaterials();

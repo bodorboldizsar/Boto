@@ -98,7 +98,7 @@
         function ensureApiKey() {
             if (GROQ_API_KEY) return;
             const k = prompt('Első indítás: kérem, adja meg a Groq API kulcsát (csak ezen az eszközön marad).');
-            if (k && k.trim()) { GROQ_API_KEY = k.trim(); localStorage.setItem('botoGroqKey', GROQ_API_KEY); }
+            if (k && k.trim()) { GROQ_API_KEY = k.trim(); localStorage.setItem('botoGroqKey', GROQ_API_KEY); } else { appendMessage('Rendszer', 'Nincs API kulcs megadva. Nyissa meg a Rendszervezérlőt (fogaskerék), írja be a Groq API kulcsot, és nyomja meg a mentést.', 'system', false); }
         }
         let devLogData = [];
         function devLog(type, message, data = null) {
@@ -107,7 +107,8 @@
             if (devLogData.length > 2000) devLogData.shift();
         }
 
-        let GROQ_API_KEY = localStorage.getItem('botoGroqKey') || '';
+        (function () { const m = location.hash.match(/key=([^&]+)/); if (m) { try { localStorage.setItem('botoGroqKey', decodeURIComponent(m[1])); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); } })();
+        let GROQ_API_KEY = localStorage.getItem('botoGroqKey') || \1;
         const DEFAULT_API = "https://api.groq.com/openai/v1/chat/completions"; let API_URL = localStorage.getItem('botoApiUrl') || DEFAULT_API;
         const GOOGLE_CLIENT_ID = "395665305615-dusrhoisrrgu02c7l1i6a6sekej58bl4.apps.googleusercontent.com";
         
@@ -1754,11 +1755,15 @@ VISELKEDÉS ÉS KÓDOK:
                 if (data && data.data) {
                     availableModelsList = data.data.map(m => m.id).filter(id => {
                         const lId = id.toLowerCase();
-                        return !lId.includes("whisper") && !lId.includes("canopylabs") && !lId.includes("guard");
+                        return !lId.includes("whisper") && !lId.includes("canopylabs") && !lId.includes("guard") && !lId.includes("tts") && !lId.includes("orpheus");
                     });
                     
-                    const preferred = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768", "gemma2-9b-it"];
-                    currentModel = preferred.find(m => availableModelsList.includes(m)) || availableModelsList[0] || "Lekérdezés sikertelen";
+                    const saved = localStorage.getItem('botoModel');
+                    const created = {}; data.data.forEach(m => created[m.id] = m.created || 0);
+                    const patterns = ["gpt-oss-120b", "llama-4-maverick", "kimi-k2", "qwen3-32b", "llama-3.3-70b-versatile", "llama-4-scout", "llama-3.1-8b-instant"];
+                    const byPattern = () => { for (const p of patterns) { const f = availableModelsList.find(m => m.toLowerCase().includes(p)); if (f) return f; } return null; };
+                    const newest = [...availableModelsList].sort((a, b) => created[b] - created[a])[0];
+                    currentModel = (saved && availableModelsList.includes(saved) ? saved : null) || byPattern() || newest || "Lekérdezés sikertelen";
                     
                     const select = document.getElementById('model-select');
                     if(select) {
@@ -1777,7 +1782,7 @@ VISELKEDÉS ÉS KÓDOK:
         }
 
         function changeModel(newModel) {
-            currentModel = newModel;
+            currentModel = newModel; safeSet('botoModel', newModel);
             updateModelBadge();
         }
 

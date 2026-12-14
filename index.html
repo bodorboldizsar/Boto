@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogIkJPVE8gT1MiLCAic2hvcnRfbmFtZSI6ICJCT1RPIiwgInN0YXJ0X3VybCI6ICIuIiwgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwYTBhMGEiLCAidGhlbWVfY29sb3IiOiAiI2Y5NzMxNiIsICJpY29ucyI6IFt7InNyYyI6ICJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lJSFpwWlhOQ2IzZzlKekFnTUNBeE1EQWdNVEF3Sno0OFltVmpkQ0IzYVdSMGFEMG5NVEF3SnlCb1pXbG5hSFE5SnpFd01DY2dabWxzYkQwbkkyWTVOek14TmljdklHSmxjM1ZzZEcxaGJuUW5QangwWlhoMElIZzBOUzV3SUhrdE5UQXVKU0I2WldsbmFIUTlKekl3SnlCbWIyNTBMWE5wZW1VOUp6VXdKeUJoYm1OaGNIbHBYM1JsZUhSMWNITndhV0ZzUFNJeU1TSWdZWFYwYjI1bFBTSXlNaWNnWm1sc2JEMG5JbU52Ykc5eUlqNUNQQzkwWlhoMFBqdzVjM1puUGc9PSIsICJzaXplcyI6ICI1MTJ4NTEyIiwgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCJ9XX0=">
+    
+    <title>BOTO - Személyes AI (OS)</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #f97316; 
+            --primary-glow: rgba(249,115,22,0.4);
+            --primary-dim: rgba(249,115,22,0.1);
+            --bg-color: #0a0a0a;
+        }
+
+        body {
+            overscroll-behavior-y: none; 
+            -webkit-user-select: none;
+            user-select: none;
+            background-color: var(--bg-color);
+        }
+        
+        .selectable-text { -webkit-user-select: text; user-select: text; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .text-theme { color: var(--primary) !important; }
+        .bg-theme { background-color: var(--primary) !important; }
+        .border-theme { border-color: var(--primary) !important; }
+        .shadow-theme { box-shadow: 0 0 15px var(--primary-glow) !important; }
+        .bg-theme-dim { background-color: var(--primary-dim) !important; }
+        .border-theme-dim { border-color: var(--primary-dim) !important; }
+        
+        .hover-bg-theme:hover { background-color: var(--primary) !important; color: #000 !important;}
+        .hover-text-theme:hover { color: var(--primary) !important; }
+
+        .prose p { margin-bottom: 0.75em; color: #e5e5e5; }
+        .prose p:last-child { margin-bottom: 0; }
+        .prose strong { font-weight: 600; color: var(--primary); text-shadow: 0 0 8px var(--primary-glow); } 
+        .prose ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 0.75em; color: #e5e5e5; }
+        .prose ol { list-style-type: decimal; padding-left: 1.5em; margin-bottom: 0.75em; color: #e5e5e5; }
+        .prose code { background-color: var(--primary-dim); padding: 0.1em 0.3em; border-radius: 0.25em; font-family: monospace; font-size: 0.9em; color: var(--primary); border: 1px solid var(--primary-dim); }
+
+        #drop-zone {
+            display: none;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(6px);
+        }
+        #drop-zone.dragover { display: flex !important; }
+        
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            margin-top: -4px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #404040;
+            border-radius: 2px;
+        }
+
+        @media (max-width: 640px) {
+            #settings-panel, #todo-panel, #calendar-panel, #media-panel, #tools-panel { left: 0.5rem !important; right: 0.5rem !important; width: auto !important; }
+            header { padding: 0.5rem 0.75rem !important; }
+            main { padding: 1rem !important; }
+            footer { padding: 0.75rem !important; }
+            .max-w-\[75\%\] { max-width: 90% !important; }
+        }
+    </style>
+
+    <script>
+
+        function esc(v) { return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+        function safeSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { devLog('error', 'Tárolási hiba (megtelt?): ' + k, String(e)); return false; } }
+        function ensureApiKey() {
+            if (GROQ_API_KEY) return;
+            const k = prompt('Első indítás: kérem, adja meg a Groq API kulcsát (csak ezen az eszközön marad).');
+            if (k && k.trim()) { GROQ_API_KEY = k.trim(); localStorage.setItem('botoGroqKey', GROQ_API_KEY); }
+        }
+        let devLogData = [];
+        function devLog(type, message, data = null) {
+            const timestamp = new Date().toISOString();
+            devLogData.push({ time: timestamp, type: type, msg: message, details: data ? JSON.stringify(data) : null });
+            if (devLogData.length > 2000) devLogData.shift();
+        }
+
+        let GROQ_API_KEY = localStorage.getItem('botoGroqKey') || '';
+        const DEFAULT_API = "https://api.groq.com/openai/v1/chat/completions"; let API_URL = localStorage.getItem('botoApiUrl') || DEFAULT_API;
+        const GOOGLE_CLIENT_ID = "395665305615-dusrhoisrrgu02c7l1i6a6sekej58bl4.apps.googleusercontent.com";
+        
+        let currentModel = "Lekérdezés...";
+        let chatHistory = JSON.parse(localStorage.getItem('botoHistory')) || [];
+        let todoList = JSON.parse(localStorage.getItem('botoTodos')) || [];
+        let mediaLibrary = JSON.parse(localStorage.getItem('botoMedia')) || []; 
+        
+        let localCalendarEvents = JSON.parse(localStorage.getItem('botoCalendar')) || [];
+        let googleCalendarEvents = [];
+
+        let currentZoom = parseInt(localStorage.getItem('botoZoom'));
+        if (isNaN(currentZoom) || currentZoom > 120) {
+            currentZoom = 80; 
+            localStorage.setItem('botoZoom', currentZoom);
+        }
+
+        let config = JSON.parse(localStorage.getItem('botoConfig')) || {
+            theme: '#f97316',
+            personality: 'professional',
+            proactivityWait: 30000,
+            pin: '',
+            voiceMode: false
+        };
+
+        let proactiveTimer = null;
+        let isProactiveWaiting = false;
+        let consecutiveProactiveCount = 0;
+        let isConversationStarted = false;
+        let speechRec = null;
+        let isHandsFree = false; 
+        let isRecognizing = false;
+        let activeToolIntervals = {};
+        let availableModelsList = [];
+        let tokenClient;
+        let googleAccessToken = null;
+        let calendarContextText = "Nincs engedélyezve a Google Naptár.";
+
+        let liveWeather = "Időjárás adat betöltés alatt...";
+        let liveCrypto = "Kripto adat betöltés alatt...";
+        let focusTimer = null;
+
+        const radioStations = [
+            "https://lofi.stream.laut.fm/lofi", 
+            "https://stream.zeno.fm/0r0xa792kwzuv", 
+            "https://jazz.stream.laut.fm/jazz" 
+        ];
+        let currentStationIndex = 0;
+        let audioPlayer = null;
+
+        function toggleMediaPlayer() {
+            const playerBar = document.getElementById('media-player-bar');
+            playerBar.classList.toggle('hidden');
+            
+            if (!audioPlayer) {
+                audioPlayer = new Audio(radioStations[currentStationIndex]);
+                audioPlayer.volume = 0.5;
+            }
+        }
+
+        function togglePlayPause() {
+            const playerBar = document.getElementById('media-player-bar');
+            if (playerBar && playerBar.classList.contains('hidden')) {
+                playerBar.classList.remove('hidden');
+            }
+            if (!audioPlayer) {
+                audioPlayer = new Audio(radioStations[currentStationIndex]);
+                audioPlayer.volume = 0.5;
+            }
+            const btn = document.getElementById('play-pause-btn');
+            
+            if (audioPlayer.paused) {
+                audioPlayer.play().then(() => {
+                    if (btn) {
+                        btn.innerHTML = '<i class="fas fa-pause"></i>';
+                        btn.classList.add('shadow-theme', 'animate-pulse');
+                    }
+                }).catch(e => {
+                    devLog("error", "Audio play failed", e);
+                });
+            } else {
+                audioPlayer.pause();
+                if (btn) {
+                    btn.innerHTML = '<i class="fas fa-play ml-1"></i>';
+                    btn.classList.remove('shadow-theme', 'animate-pulse');
+                }
+            }
+        }
+
+        function changeStation(direction) {
+            if (!audioPlayer) {
+                audioPlayer = new Audio(radioStations[currentStationIndex]);
+                audioPlayer.volume = 0.5;
+            }
+            currentStationIndex += direction;
+            if (currentStationIndex >= radioStations.length) currentStationIndex = 0;
+            if (currentStationIndex < 0) currentStationIndex = radioStations.length - 1;
+            
+            const wasPlaying = !audioPlayer.paused;
+            audioPlayer.src = radioStations[currentStationIndex];
+            if (wasPlaying) {
+                audioPlayer.play().catch(e => devLog("error", "Audio change failed", e));
+            }
+        }
+
+        function changeVolume(val) {
+            if (audioPlayer) audioPlayer.volume = parseFloat(val);
+        }
+
+        function toggleVoiceMode() {
+            config.voiceMode = !config.voiceMode;
+            localStorage.setItem('botoConfig', JSON.stringify(config));
+            updateVoiceModeUI();
+            
+            if(config.voiceMode) {
+                appendMessage("Rendszer", "Hangos mód BEKAPCSOLVA. A válaszokat automatikusan felolvasom.", "system", false);
+                speakText("Hangos mód aktiválva.");
+            } else {
+                window.speechSynthesis.cancel();
+                appendMessage("Rendszer", "Néma mód BEKAPCSOLVA. A felolvasás leállítva.", "system", false);
+            }
+        }
+
+        function updateVoiceModeUI() {
+            const btn = document.getElementById('voice-toggle-btn');
+            if(btn) {
+                if(config.voiceMode) {
+                    btn.innerHTML = '<i class="fas fa-volume-up text-[1rem]"></i>';
+                    btn.classList.add('text-theme', 'bg-theme-dim');
+                    btn.classList.remove('text-neutral-400');
+                    btn.title = "Hangos Mód (Aktív)";
+                } else {
+                    btn.innerHTML = '<i class="fas fa-volume-mute text-[1rem]"></i>';
+                    btn.classList.remove('text-theme', 'bg-theme-dim');
+                    btn.classList.add('text-neutral-400');
+                    btn.title = "Néma Mód (Kattints a hangért)";
+                }
+            }
+        }
+
+        window.handleSystemAction = function(action) {
+            devLog("system", `AI Rendszerparancs futtatása: ${action}`);
+            const playerBar = document.getElementById('media-player-bar');
+            
+            try {
+                switch(action) {
+                    case 'theme_orange': updateTheme('#f97316'); break;
+                    case 'theme_blue': updateTheme('#0ea5e9'); break;
+                    case 'theme_green': updateTheme('#22c55e'); break;
+                    case 'theme_white': updateTheme('#f5f5f5'); break;
+                    
+                    case 'music_play':
+                        if (playerBar) playerBar.classList.remove('hidden');
+                        if (!audioPlayer) {
+                            audioPlayer = new Audio(radioStations[currentStationIndex]);
+                            audioPlayer.volume = 0.5;
+                        }
+                        if (audioPlayer.paused) togglePlayPause();
+                        break;
+                    case 'music_pause':
+                        if (audioPlayer && !audioPlayer.paused) togglePlayPause();
+                        break;
+                    case 'music_next':
+                        if (playerBar) playerBar.classList.remove('hidden');
+                        changeStation(1);
+                        break;
+                    
+                    case 'voice_on':
+                        if (!config.voiceMode) toggleVoiceMode();
+                        break;
+                    case 'voice_off':
+                        if (config.voiceMode) toggleVoiceMode();
+                        break;
+
+                    case 'download_chat': exportChat(); break;
+                    case 'download_todos': exportTodos(); break;
+                    default: devLog("warning", `Ismeretlen parancs: ${action}`);
+                }
+            } catch (e) {
+                devLog("error", `Hiba az action futtatásakor: ${action}`, e);
+            }
+        };
+
+        window.updateTheme = function(hex) {
+            config.theme = hex;
+            const themeSelect = document.getElementById('theme-select');
+            if (themeSelect) themeSelect.value = hex;
+            localStorage.setItem('botoConfig', JSON.stringify(config));
+            applyTheme(hex);
+        };
+
+        window.toggleSettings = function() { 
+            const p = document.getElementById('settings-panel');
+            if (p) p.classList.toggle('hidden'); 
+        };
+
+        window.toggleTodos = function() { 
+            const todoP = document.getElementById('todo-panel');
+            const mediaP = document.getElementById('media-panel');
+            const toolsP = document.getElementById('tools-panel');
+            const calP = document.getElementById('calendar-panel');
+            if (todoP) todoP.classList.toggle('hidden'); 
+            if (mediaP) mediaP.classList.add('hidden'); 
+            if (toolsP) toolsP.classList.add('hidden'); 
+            if (calP) calP.classList.add('hidden');
+        };
+
+        window.toggleMedia = function() { 
+            const todoP = document.getElementById('todo-panel');
+            const mediaP = document.getElementById('media-panel');
+            const toolsP = document.getElementById('tools-panel');
+            const calP = document.getElementById('calendar-panel');
+            if (mediaP) mediaP.classList.toggle('hidden'); 
+            if (todoP) todoP.classList.add('hidden'); 
+            if (toolsP) toolsP.classList.add('hidden'); 
+            if (calP) calP.classList.add('hidden');
+        };
+
+        window.toggleTools = function() { 
+            const todoP = document.getElementById('todo-panel');
+            const mediaP = document.getElementById('media-panel');
+            const toolsP = document.getElementById('tools-panel');
+            const calP = document.getElementById('calendar-panel');
+            if (toolsP) toolsP.classList.toggle('hidden'); 
+            if (todoP) todoP.classList.add('hidden'); 
+            if (mediaP) mediaP.classList.add('hidden'); 
+            if (calP) calP.classList.add('hidden');
+        };
+
+        window.toggleCalendar = function() { 
+            const todoP = document.getElementById('todo-panel');
+            const mediaP = document.getElementById('media-panel');
+            const toolsP = document.getElementById('tools-panel');
+            const calP = document.getElementById('calendar-panel');
+            if (calP) calP.classList.toggle('hidden'); 
+            if (todoP) todoP.classList.add('hidden'); 
+            if (mediaP) mediaP.classList.add('hidden'); 
+            if (toolsP) toolsP.classList.add('hidden'); 
+        };
+
+        window.calcPress = function(toolId, key) {
+            const display = document.getElementById(`${toolId}-calc-display`);
+            if (!display) return;
+            let val = display.value;
+            if (key === '%' && !/[0-9]$/.test(val)) return;
+            
+            if (key === 'C') {
+                display.value = '0';
+            } else if (key === 'BACK') {
+                if (val.length <= 1 || val === 'Hiba' || val === 'NaN') {
+                    display.value = '0';
+                } else {
+                    display.value = val.slice(0, -1);
+                }
+            } else if (key === '=') {
+                try {
+                    const sanitized = val.replace(/[^0-9+\-*/.()%]/g, '').replace(/(\d+\.?\d*)%/g, '($1/100)');
+                    if (!sanitized) { display.value = '0'; return; }
+                    const res = Function(`'use strict'; return (${sanitized})`)();
+                    if (res === Infinity || res === -Infinity || isNaN(res)) {
+                        display.value = 'Hiba';
+                    } else {
+                        display.value = Number.isInteger(res) ? res.toString() : parseFloat(res.toFixed(6)).toString();
+                    }
+                } catch (e) {
+                    display.value = 'Hiba';
+                }
+            } else {
+                const operators = ['+', '-', '*', '/'];
+                if (val === '0' || val === 'Hiba' || val === 'NaN') {
+                    if (key === '.') {
+                        display.value = '0.';
+                    } else if (operators.includes(key)) {
+                        display.value = '0' + key;
+                    } else {
+                        display.value = key;
+                    }
+                } else {
+                    const lastChar = val[val.length - 1];
+                    if (operators.includes(lastChar) && operators.includes(key)) {
+                        display.value = val.slice(0, -1) + key;
+                    } else {
+                        display.value += key;
+                    }
+                }
+            }
+        };
+
+        window.showToolWidget = function(type, arg) {
+            const panel = document.getElementById('tools-panel');
+            if (panel && panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+            }
+            const container = document.getElementById('tools-container');
+            if (type === 'calculator' && document.querySelector('[id$="-calc-display"]')) return;
+            const emptyMsg = document.getElementById('tools-empty-msg');
+            if (emptyMsg) emptyMsg.style.display = 'none';
+            
+            const toolId = 'tool-' + Date.now() + '-' + Math.floor(Math.random()*1000);
+            const wrapper = document.createElement('div');
+            wrapper.className = "bg-neutral-900 border border-theme-dim p-[1rem] rounded-xl mb-[0.75rem] relative shadow-md";
+            wrapper.id = toolId;
+            
+            const closeBtn = `<button onclick="closeTool('${toolId}')" class="absolute top-2 right-2 w-6 h-6 rounded-full bg-neutral-800 text-neutral-500 hover:text-red-500 hover:bg-neutral-700 flex items-center justify-center transition-all"><i class="fas fa-times text-xs"></i></button>`;
+            
+            if (type === 'calculator') {
+                wrapper.innerHTML = `${closeBtn}
+                <h3 class="text-[0.75rem] text-neutral-400 uppercase font-bold tracking-widest mb-3 flex items-center gap-2">
+                    <i class="fas fa-calculator text-theme"></i> Számológép
+                </h3>
+                <div class="bg-black p-3 rounded-xl border border-neutral-800 shadow-inner">
+                    <input type="text" id="${toolId}-calc-display" class="w-full bg-neutral-900 border border-neutral-800 text-theme text-right text-2xl p-2.5 rounded-lg mb-3 font-mono font-bold focus:outline-none tracking-wider shadow-inner" readonly value="0">
+                    <div class="grid grid-cols-4 gap-2 text-sm font-bold">
+                        <button onclick="calcPress('${toolId}', 'C')" class="p-2.5 rounded-lg bg-red-950/60 border border-red-800/60 text-red-300 hover:bg-red-900 transition-colors">C</button>
+                        <button onclick="calcPress('${toolId}', 'BACK')" class="p-2.5 rounded-lg bg-neutral-800 text-neutral-300 hover:bg-neutral-700 transition-colors"><i class="fas fa-backspace"></i></button>
+                        <button onclick="calcPress('${toolId}', '%')" class="p-2.5 rounded-lg bg-neutral-800 text-neutral-300 hover:bg-neutral-700 transition-colors">%</button>
+                        <button onclick="calcPress('${toolId}', '/')" class="p-2.5 rounded-lg bg-theme text-black hover:brightness-110 shadow-theme transition-all">÷</button>
+                        
+                        <button onclick="calcPress('${toolId}', '7')" class="p-2.5 rounded-lg bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">7</button>
+                        <button onclick="calcPress('${toolId}', '8')" class="p-2.5 rounded-lg bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">8</button>
+                        <button onclick="calcPress('${toolId}', '9')" class="p-2.5 rounded-lg bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">9</button>
+                        <button onclick="calcPress('${toolId}', '*')" class="p-2.5 rounded-lg bg-theme text-black hover:brightness-110 shadow-theme transition-all">×</button>
+                        
+                        <button onclick="calcPress('${toolId}', '4')" class="p-2.5 rounded-lg bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">4</button>
+                        <button onclick="calcPress('${toolId}', '5')" class="p-2.5 rounded-lg bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">5</button>
+                        <button onclick="calcPress('${toolId}', '6')" class="p-2.5 rounded-lg bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">6</button>
+                        <button onclick="calcPress('${toolId}', '-')" class="p-2.5 rounded-lg bg-theme text-black hover:brightness-110 shadow-theme transition-all">−</button>
+                        
+                        <button onclick="calcPress('${toolId}', '1')" class="p-2.5 rounded-lg bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">1</button>
+                        <button onclick="calcPress('${toolId}', '2')" class="p-2.5 rounded-lg bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">2</button>
+                        <button onclick="calcPress('${toolId}', '3')" class="p-2.5 rounded-lg bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">3</button>
+                        <button onclick="calcPress('${toolId}', '+')" class="p-2.5 rounded-lg bg-theme text-black hover:brightness-110 shadow-theme transition-all">+</button>
+                        
+                        <button onclick="calcPress('${toolId}', '0')" class="col-span-2 p-2.5 rounded-lg bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">0</button>
+                        <button onclick="calcPress('${toolId}', '.')" class="p-2.5 rounded-lg bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">.</button>
+                        <button onclick="calcPress('${toolId}', '=')" class="p-2.5 rounded-lg bg-green-600 text-white hover:brightness-110 shadow-md transition-all">=</button>
+                    </div>
+                </div>`;
+                container.appendChild(wrapper);
+            } else if (type === 'clock') {
+                wrapper.innerHTML = `${closeBtn}<h3 class="text-[0.75rem] text-neutral-400 uppercase font-bold tracking-widest mb-3"><i class="fas fa-clock mr-1 text-theme"></i> Óra</h3><div id="${toolId}-display" class="text-3xl font-mono text-theme text-center font-bold tracking-wider drop-shadow-[0_0_5px_var(--primary-glow)]">--:--:--</div>`;
+                container.appendChild(wrapper);
+                activeToolIntervals[toolId] = setInterval(() => {
+                    const el = document.getElementById(`${toolId}-display`);
+                    if(el) el.innerText = new Date().toLocaleTimeString('hu-HU');
+                }, 1000);
+            } else if (type === 'stopwatch') {
+                wrapper.innerHTML = `${closeBtn}<h3 class="text-[0.75rem] text-neutral-400 uppercase font-bold tracking-widest mb-3"><i class="fas fa-stopwatch mr-1 text-theme"></i> Stopper</h3>
+                <div id="${toolId}-display" class="text-3xl font-mono text-theme text-center font-bold mb-4 tracking-wider drop-shadow-[0_0_5px_var(--primary-glow)]">00:00.0</div>
+                <div class="flex justify-center gap-3">
+                    <button id="${toolId}-start" class="bg-theme text-black px-4 py-1.5 rounded-lg text-sm font-bold shadow-theme hover:brightness-110">Indít</button>
+                    <button id="${toolId}-reset" class="bg-neutral-700 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-neutral-600">Nulláz</button>
+                </div>`;
+                container.appendChild(wrapper);
+                let startTime, updatedTime, difference, tInterval;
+                let running = false;
+                const display = document.getElementById(`${toolId}-display`);
+                document.getElementById(`${toolId}-start`).onclick = function() {
+                    if(!running) {
+                        startTime = new Date().getTime() - (difference || 0);
+                        tInterval = setInterval(() => {
+                            updatedTime = new Date().getTime();
+                            difference = updatedTime - startTime;
+                            const m = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                            const s = Math.floor((difference % (1000 * 60)) / 1000);
+                            const ms = Math.floor((difference % 1000) / 100);
+                            display.innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}.${ms}`;
+                        }, 100);
+                        activeToolIntervals[toolId] = tInterval;
+                        this.innerText = "Szünet";
+                        running = true;
+                    } else {
+                        clearInterval(tInterval);
+                        this.innerText = "Folytat";
+                        running = false;
+                    }
+                };
+                document.getElementById(`${toolId}-reset`).onclick = function() {
+                    clearInterval(tInterval);
+                    difference = 0;
+                    running = false;
+                    display.innerText = "00:00.0";
+                    document.getElementById(`${toolId}-start`).innerText = "Indít";
+                };
+            } else if (type === 'timer') {
+                let totalSeconds = (parseFloat(arg) || 5) * 60;
+                wrapper.innerHTML = `${closeBtn}<h3 class="text-[0.75rem] text-neutral-400 uppercase font-bold tracking-widest mb-3"><i class="fas fa-hourglass-half mr-1 text-theme"></i> Időzítő (${parseFloat(arg) || 5} perc)</h3>
+                <div id="${toolId}-display" class="text-3xl font-mono text-theme text-center font-bold mb-4 tracking-wider drop-shadow-[0_0_5px_var(--primary-glow)]">--:--</div>
+                <div class="flex justify-center gap-3">
+                    <button id="${toolId}-start" class="bg-theme text-black px-4 py-1.5 rounded-lg text-sm font-bold shadow-theme hover:brightness-110">Indít</button>
+                    <button id="${toolId}-reset" class="bg-neutral-700 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-neutral-600">Nulláz</button>
+                </div>`;
+                container.appendChild(wrapper);
+                const display = document.getElementById(`${toolId}-display`);
+                const updateDisplay = (sec) => {
+                    const m = Math.floor(sec / 60);
+                    const s = sec % 60;
+                    display.innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                };
+                updateDisplay(totalSeconds);
+                let tInterval;
+                let currentSec = totalSeconds;
+                let running = false;
+                
+                document.getElementById(`${toolId}-start`).onclick = function() {
+                    if(!running && currentSec > 0) {
+                        tInterval = setInterval(() => {
+                            currentSec--;
+                            updateDisplay(currentSec);
+                            if(currentSec <= 0) {
+                                clearInterval(tInterval);
+                                running = false;
+                                this.innerText = "Indít";
+                                triggerReminder("A vizuális időzítő lejárt!");
+                            }
+                        }, 1000);
+                        activeToolIntervals[toolId] = tInterval;
+                        this.innerText = "Szünet";
+                        running = true;
+                    } else {
+                        clearInterval(tInterval);
+                        this.innerText = "Folytat";
+                        running = false;
+                    }
+                };
+                document.getElementById(`${toolId}-reset`).onclick = function() {
+                    clearInterval(tInterval);
+                    currentSec = totalSeconds;
+                    running = false;
+                    updateDisplay(currentSec);
+                    document.getElementById(`${toolId}-start`).innerText = "Indít";
+                };
+                if (arg) setTimeout(() => document.getElementById(`${toolId}-start`).click(), 100);
+            }
+        };
+
+        
+        function showStop(b) { const e = document.getElementById('stop-speak-btn'); if (e) e.classList.toggle('hidden', !b); }
+        let pinFails = 0, pinLockUntil = 0;
+        async function sha(t) { if (!(window.crypto && crypto.subtle)) return t; const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('boto|' + t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+        async function pinOk() { if (Date.now() < pinLockUntil) return false; const v = document.getElementById('lock-pin').value; return config.pin.length === 64 ? (await sha(v)) === config.pin : v === config.pin; }
+        function pinFail() { pinFails++; if (pinFails >= 3) pinLockUntil = Date.now() + Math.min(60000, 1000 * 2 ** pinFails); const b = document.getElementById('lock-pin'); b.value = ''; b.classList.add('border-red-500'); setTimeout(() => b.classList.remove('border-red-500'), 1000); }
+        function initVoiceUI() {
+            const u = document.getElementById('api-url-input'); if (u) u.value = localStorage.getItem('botoApiUrl') || '';
+            const r = document.getElementById('voice-rate'); if (r) r.value = config.voiceRate || 1;
+            const fill = () => { const sel = document.getElementById('voice-select'); if (!sel || !window.speechSynthesis) return; const vs = speechSynthesis.getVoices().filter(v => v.lang.startsWith('hu'));
+                sel.innerHTML = '<option value="">Alapértelmezett</option>' + vs.map(v => `<option value="${esc(v.name)}">${esc(v.name)}</option>`).join(''); sel.value = config.voiceName || ''; };
+            fill(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = fill;
+        }
+        function liveStream(full) {
+            const ld = document.getElementById('loading-indicator'); if (ld) ld.remove();
+            let b = document.getElementById('live-bubble');
+            if (!b) { b = document.createElement('div'); b.id = 'live-bubble'; b.className = 'flex w-full mb-[1.5rem] justify-start';
+                b.innerHTML = '<div class="max-w-[75%] px-[1.5rem] py-[1.25rem] bg-neutral-900 text-neutral-200 border border-neutral-800 rounded-[1.5rem] rounded-bl-sm whitespace-pre-wrap leading-relaxed"></div>'; document.getElementById('chat-container').appendChild(b); }
+            b.firstChild.textContent = full.replace(/<([A-Z_]+)>.*?<\/\1>/gs, '').replace(/<[A-Z_]*[^>]*$/, ''); scrollToBottom();
+        }
+        let compacting = false;
+        async function compactHistory() {
+            if (compacting || chatHistory.length <= 28) return; compacting = true;
+            try {
+                const txt = chatHistory.slice(0, 14).map(m => m.role + ': ' + m.content).join('\n').slice(0, 6000);
+                const sum = await fetchAIResponse([{ role: 'system', content: 'Foglald össze tömören, magyarul a beszélgetés lényegét, a felhasználóra vonatkozó tényeket és döntéseket (max 120 szó).' }, { role: 'user', content: txt }], 0, true);
+                chatHistory.splice(0, 14); safeSet('botoSummary', ((localStorage.getItem('botoSummary') || '') + '\n' + sum).slice(-3000)); safeSet('botoHistory', JSON.stringify(chatHistory));
+            } catch (e) { devLog('error', 'Összefoglalás hiba', String(e)); }
+            compacting = false;
+        }
+        window.editLocalEvent = function(id) { const ev = localCalendarEvents.find(e => e.id === id); if (!ev) return; const n = prompt('Esemény címe:', ev.summary); if (n && n.trim()) { ev.summary = n.trim(); safeSet('botoCalendar', JSON.stringify(localCalendarEvents)); renderCalendar(); } };
+        function extraTool(type) {
+            document.getElementById('tools-panel').classList.remove('hidden');
+            const container = document.getElementById('tools-container'); const em = document.getElementById('tools-empty-msg'); if (em) em.style.display = 'none';
+            const id = 'tool-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+            const w = document.createElement('div'); w.id = id; w.className = 'bg-neutral-900 border border-theme-dim p-[1rem] rounded-xl mb-[0.75rem] relative shadow-md';
+            const x = `<button onclick="closeTool('${id}')" class="absolute top-2 right-2 w-6 h-6 rounded-full bg-neutral-800 text-neutral-500 hover:text-red-500"><i class="fas fa-times text-xs"></i></button>`;
+            const h = (ic, t) => `<h3 class="text-[0.75rem] text-neutral-400 uppercase font-bold tracking-widest mb-3"><i class="fas ${ic} mr-1 text-theme"></i> ${t}</h3>`;
+            const inp = 'bg-neutral-950 border border-neutral-800 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-theme';
+            const $ = (k) => document.getElementById(id + '-' + k);
+            if (type === 'notes') {
+                w.innerHTML = x + h('fa-sticky-note', 'Jegyzettömb') + `<textarea id="${id}-t" rows="6" class="w-full ${inp}"></textarea>`; container.appendChild(w);
+                const t = $('t'); t.value = localStorage.getItem('botoNotes') || ''; t.oninput = () => safeSet('botoNotes', t.value);
+            } else if (type === 'converter') {
+                const P = { 'km→mi': v => v * 0.621371, 'mi→km': v => v / 0.621371, 'kg→lb': v => v * 2.20462, 'lb→kg': v => v / 2.20462, '°C→°F': v => v * 9 / 5 + 32, '°F→°C': v => (v - 32) * 5 / 9, 'm→ft': v => v * 3.28084, 'ft→m': v => v / 3.28084 };
+                w.innerHTML = x + h('fa-exchange-alt', 'Átváltó') + `<div class="flex gap-2"><input id="${id}-v" type="number" class="w-1/2 ${inp}" placeholder="Érték"><select id="${id}-s" class="w-1/2 ${inp}">${Object.keys(P).map(k => `<option>${k}</option>`).join('')}</select></div><div id="${id}-r" class="text-theme font-mono text-xl text-center mt-3">–</div>`;
+                container.appendChild(w);
+                const go = () => { const v = parseFloat($('v').value), s = $('s').value; $('r').textContent = isNaN(v) ? '–' : Math.round(P[s](v) * 1000) / 1000 + ' ' + s.split('→')[1]; };
+                $('v').oninput = go; $('s').onchange = go;
+            } else if (type === 'expenses') {
+                let L = []; try { L = JSON.parse(localStorage.getItem('botoExpenses')) || []; } catch (e) {}
+                w.innerHTML = x + h('fa-wallet', 'Költségkövető') + `<div class="flex gap-2 mb-2"><input id="${id}-n" placeholder="Megnevezés" class="w-1/2 ${inp}"><input id="${id}-a" type="number" placeholder="Összeg" class="w-1/4 ${inp}"><button id="${id}-add" class="bg-theme text-black rounded-lg px-3 font-bold">+</button></div><div id="${id}-l" class="text-sm space-y-1"></div><div id="${id}-tot" class="text-theme font-bold text-right mt-2"></div><button id="${id}-c" class="mt-2 text-xs bg-neutral-800 text-white px-3 py-1 rounded-lg">Grafikon a Médiatárba</button>`;
+                container.appendChild(w);
+                const draw = () => { $('l').innerHTML = L.map((e, i) => `<div class="flex justify-between"><span>${esc(e.n)}</span><span>${e.a} <button data-i="${i}" class="exp-del text-red-500/60 ml-1">×</button></span></div>`).join('');
+                    $('tot').textContent = 'Összesen: ' + L.reduce((s, e) => s + e.a, 0); safeSet('botoExpenses', JSON.stringify(L)); };
+                w.addEventListener('click', ev => { if (ev.target.classList.contains('exp-del')) { L.splice(+ev.target.dataset.i, 1); draw(); } });
+                $('add').onclick = () => { const n = $('n').value.trim(), a = parseFloat($('a').value); if (n && !isNaN(a)) { L.push({ n, a }); $('n').value = ''; $('a').value = ''; draw(); } };
+                $('c').onclick = () => { if (!L.length) return; const cid = 'chart-exp-' + Date.now(); const d = document.createElement('div'); d.className = 'mt-2 aspect-square relative'; d.innerHTML = `<canvas id="${cid}"></canvas>`; w.appendChild(d); renderChart({ canvasId: cid, type: 'pie', labels: L.map(e => e.n), dataVals: L.map(e => e.a) }); };
+                draw();
+            }
+        }
+        const _origShowTool = window.showToolWidget;
+        window.showToolWidget = function(type, arg) { if (type === 'pomodoro') return _origShowTool('timer', 25); if (['notes', 'converter', 'expenses'].includes(type)) return extraTool(type); return _origShowTool(type, arg); };
+
+        
+        let useWhisper = false, wRec = null, wStream = null, wCancel = false, micOk = false;
+        function micHelp(kind) {
+            if (kind === 'insecure') return 'A böngésző a mikrofont csak biztonságos környezetben engedélyezi (https:// vagy http://localhost), fájlként (file://) megnyitva nem tárolja az engedélyt. Megoldás: a fájl mappájában futtassa a „python3 -m http.server 8000" parancsot, és nyissa meg a http://localhost:8000 címet, vagy töltse fel Netlify / GitHub Pages oldalra.';
+            return 'A mikrofon le van tiltva. Koppintson a címsor melletti lakat/beállítások ikonra → Webhely-beállítások → Mikrofon → Engedélyezés, majd töltse újra az oldalt. Androidon: Chrome → ⋮ → Beállítások → Webhelybeállítások → Mikrofon.';
+        }
+        async function ensureMicPermission() {
+            if (micOk) return true;
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { appendMessage('Rendszerhiba', micHelp('insecure'), 'error', false); return false; }
+            try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); micOk = true; return true; }
+            catch (e) {
+                const msg = e.name === 'NotFoundError' ? 'Nem található mikrofon az eszközön.' : e.name === 'NotReadableError' ? 'A mikrofont egy másik alkalmazás használja.' : micHelp(isSecureContext && location.protocol !== 'file:' ? 'denied' : 'insecure');
+                appendMessage('Rendszerhiba', msg, 'error', false); return false;
+            }
+        }
+        async function startListening() {
+            if (!(await ensureMicPermission())) { if (isHandsFree) toggleHandsFree(); return; }
+            if (useWhisper || !speechRec) return startWhisper();
+            return startListeningNative();
+        }
+        async function micFail(err) {
+            if (isHandsFree) toggleHandsFree();
+            const canWhisper = navigator.mediaDevices && window.MediaRecorder;
+            if (err === 'network') { if (canWhisper) { useWhisper = true; appendMessage('Rendszer', 'A böngésző beépített hangfelismerése nem érhető el, átváltottam Whisper alapú felismerésre. Nyomja meg újra a mikrofont.', 'system', false); } return; }
+            micOk = false;
+            if (await ensureMicPermission() && canWhisper) { useWhisper = true; appendMessage('Rendszer', 'A mikrofon engedélyezve, de a beépített felismerés nem indult el, Whisper módra váltottam. Nyomja meg újra a mikrofont.', 'system', false); }
+        }
+        function stopWhisper(cancel) { wCancel = !!cancel; if (wRec && wRec.state !== 'inactive') wRec.stop(); }
+        async function startWhisper() {
+            if (wRec) { stopWhisper(false); return; }
+            try {
+                wStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const chunks = []; wCancel = false; wRec = new MediaRecorder(wStream); const mime = wRec.mimeType || 'audio/webm';
+                wRec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+                const mic = document.getElementById('mic-icon'); if (mic) mic.classList.add('animate-pulse', 'text-red-500'); isRecognizing = true;
+                const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC(); const an = ac.createAnalyser(); an.fftSize = 512;
+                ac.createMediaStreamSource(wStream).connect(an); const buf = new Uint8Array(an.fftSize);
+                let spoke = false, last = Date.now(); const start = Date.now();
+                const iv = setInterval(() => { an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128));
+                    const now = Date.now(); if (m > 12) { spoke = true; last = now; }
+                    if ((spoke && now - last > 1300) || now - start > 15000 || (!spoke && now - start > 7000)) stopWhisper(false); }, 150);
+                wRec.onstop = async () => {
+                    clearInterval(iv); try { ac.close(); } catch (e) {} wStream.getTracks().forEach(t => t.stop()); wRec = null; isRecognizing = false;
+                    if (mic) mic.classList.remove('animate-pulse', 'text-red-500');
+                    if (wCancel) return;
+                    if (!spoke) { if (isHandsFree) setTimeout(startListening, 500); return; }
+                    await transcribeAudio(new Blob(chunks, { type: mime }));
+                };
+                wRec.start();
+            } catch (e) { wRec = null; isRecognizing = false; appendMessage('Rendszerhiba', 'Mikrofon hiba: ' + e.message, 'error', false); if (isHandsFree) toggleHandsFree(); }
+        }
+        async function transcribeAudio(blob) {
+            try {
+                const fd = new FormData(); fd.append('file', blob, 'audio.webm'); fd.append('model', 'whisper-large-v3-turbo'); fd.append('language', 'hu');
+                const r = await fetch(API_URL.replace('/chat/completions', '/audio/transcriptions'), { method: 'POST', headers: { 'Authorization': `Bearer ${GROQ_API_KEY}` }, body: fd });
+                if (!r.ok) throw new Error('Hangfelismerés hiba: HTTP ' + r.status);
+                const t = ((await r.json()).text || '').trim();
+                if (t) { const f = document.getElementById('user-input'); f.value += (f.value ? ' ' : '') + t; if (isHandsFree) document.getElementById('send-btn').click(); }
+                else if (isHandsFree) setTimeout(startListening, 500);
+            } catch (e) { appendMessage('Rendszerhiba', e.message, 'error', false); if (isHandsFree) toggleHandsFree(); }
+        }
+        async function micDiagnose() {
+            let perm = 'ismeretlen'; try { perm = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (e) {}
+            appendMessage('Rendszer', `Mikrofon-diagnosztika: protokoll=${location.protocol}, biztonságos környezet=${isSecureContext ? 'igen' : 'NEM'}, beépített felismerés=${(window.SpeechRecognition || window.webkitSpeechRecognition) ? 'van' : 'nincs (Whisper tartalék)'}, engedély=${perm}`, 'system', false);
+            if (!isSecureContext || location.protocol === 'file:') appendMessage('Rendszerhiba', micHelp('insecure'), 'error', false);
+            else if (perm === 'denied') appendMessage('Rendszerhiba', micHelp('denied'), 'error', false);
+            else if (await ensureMicPermission()) appendMessage('Rendszer', 'A mikrofon rendben működik.', 'system', false);
+        }
+
+        window.closeTool = function(toolId) {
+            if(activeToolIntervals[toolId]) { clearInterval(activeToolIntervals[toolId]); delete activeToolIntervals[toolId]; }
+            const el = document.getElementById(toolId);
+            if(el) el.remove();
+            
+            const container = document.getElementById('tools-container');
+            let hasVisibleTool = false;
+            for(let i=0; i<container.children.length; i++) {
+                if(container.children[i].id !== 'tools-empty-msg') hasVisibleTool = true;
+            }
+            if(!hasVisibleTool && document.getElementById('tools-empty-msg')) {
+                document.getElementById('tools-empty-msg').style.display = 'block';
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            devLog("init", "BOTO OS Inicializálás megkezdve.");
+            applyTheme(config.theme);
+            document.getElementById('theme-select').value = config.theme;
+            document.getElementById('personality-select').value = config.personality;
+            document.getElementById('proactivity-select').value = config.proactivityWait;
+            if (document.getElementById('pin-input')) document.getElementById('pin-input').value = '';
+            const coreMemInput = document.getElementById('core-memory-input');
+            if (coreMemInput) coreMemInput.value = localStorage.getItem('botoCoreMemory') || '';
+            
+            changeZoom(0); initVoiceUI();
+            updateVoiceModeUI();
+            initSpeechRecognition();
+            renderTodos();
+            renderMediaLibrary(); 
+            renderCalendar();
+            initGoogleAuth();
+            setupDragAndDrop();
+
+            if (config.pin) {
+                document.getElementById('lock-screen').classList.remove('hidden');
+                document.getElementById('lock-pin').focus();
+            } else {
+                startSystem();
+            }
+        });
+
+        async function startSystem() {
+            if(document.getElementById('lock-screen')) document.getElementById('lock-screen').classList.add('hidden');
+            
+            ensureApiKey();
+            restoreReminders();
+            fetchWeather();
+            fetchCrypto();
+
+            await initModels();
+            if (chatHistory.length === 0) {
+                devLog("info", "Új beszélgetés indítása.");
+                const startMsg = "Üdvözlöm, Uram! Rendszereim online. A beépített számológép, az eszközök és a médiavezérlés aktiválva. Miben lehetek a segítségére a mai napon?";
+                appendMessage("BOTO", startMsg, "ai");
+                saveHistory("assistant", startMsg);
+                if (config.voiceMode) speakText(startMsg);
+            } else {
+                devLog("info", `Korábbi beszélgetés betöltve. Történet hossza: ${chatHistory.length}`);
+                isConversationStarted = true;
+                const historyToRender = chatHistory.filter(m => m.role !== 'system');
+                historyToRender.forEach(msg => {
+                    appendMessage(msg.role === 'user' ? "Ön" : "BOTO", msg.content, msg.role === 'user' ? 'user' : 'ai', false);
+                });
+                scrollToBottom();
+                updateModelBadge();
+            }
+
+            document.getElementById('user-input').addEventListener('input', () => {
+                consecutiveProactiveCount = 0;
+                clearProactiveTimer();
+            });
+            
+            document.getElementById('chat-form').addEventListener('submit', sendMessage);
+        }
+
+        async function fetchWeather() {
+            try {
+                const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=46.253&longitude=20.148&current_weather=true");
+                const data = await res.json();
+                liveWeather = `Szeged: ${data.current_weather.temperature}°C, Szél: ${data.current_weather.windspeed} km/h.`;
+            } catch (e) { liveWeather = "Időjárás nem elérhető."; }
+        }
+
+        async function fetchCrypto() {
+            try {
+                const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd");
+                const data = await res.json();
+                liveCrypto = `BTC: $${data.bitcoin.usd}, ETH: $${data.ethereum.usd}`;
+            } catch (e) { liveCrypto = "Kripto árfolyamok nem elérhetők."; }
+        }
+
+        function setupDragAndDrop() {
+            const dropZone = document.getElementById('drop-zone');
+            
+            window.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('hidden');
+                dropZone.classList.add('flex');
+            });
+
+            window.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                if (e.relatedTarget === null || e.relatedTarget.nodeName === 'HTML') {
+                    dropZone.classList.add('hidden');
+                    dropZone.classList.remove('flex');
+                }
+            });
+
+            window.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('hidden');
+                dropZone.classList.remove('flex');
+                
+                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    const file = e.dataTransfer.files[0];
+                    if (file.name.match(/\.(pdf|doc|docx|xls|xlsx|ppt|pptx|jpg|png|gif|zip|rar)$/i)) {
+                        appendMessage("Rendszerhiba", `Elnézést, de a "${file.name}" egy bináris fájl. A rendszer csak egyszerű szöveges fájlok tartalmát képes beolvasni!`, "error", false);
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = async (event) => {
+                        let content = event.target.result;
+                        if (content.length > 4000) content = content.substring(0, 4000) + "\n\n... (A FÁJL TÚL HOSSZÚ, CSONKÍTVA) ...";
+                        
+                        appendMessage("Rendszer", `Fájl sikeresen beolvasva: ${file.name}`, "system", false);
+                        const displayQuery = `Kérlek, elemezd ennek a fájlnak a mondanivalóját: ${file.name}`;
+                        
+                        showLoading();
+                        const prompt = `[RENDSZER KÖZVETÍTÉS]: A Főnök feltöltötte a(z) "${file.name}" nevű fájlt. Nyers tartalma:\n"""\n${content}\n"""\nOlvasd el és értelmezd a BENNE LÉVŐ SZÖVEG MONDANIVALÓJÁT! Szigorúan TILOS a fájl kiterjesztését vagy belső felépítését elemezni! Kizárólag arról beszélj, amiről a TARTALOM szól. Írj egy lényegretörő, tartalmi összefoglalót!`;
+                        
+                        const tempHistory = [...chatHistory, { role: "user", content: prompt }];
+                        const messagesToSend = [ { role: "system", content: getSystemPrompt() }, ...tempHistory ];
+
+                        try {
+                            const botReply = await fetchAIResponse(messagesToSend, 0, true);
+                            hideLoading();
+                            
+                            appendMessage("Ön", displayQuery, "user");
+                            chatHistory.push({ role: "user", content: displayQuery });
+                            
+                            const extracted = extractSpecials(botReply, Date.now());
+                            appendMessage("BOTO", extracted.text, "ai", true, extracted.inlineHtml, extracted.chartDataObj);
+                            
+                            if (isHandsFree || config.voiceMode) speakText(extracted.text);
+                            startProactiveTimer(extracted.text, displayQuery);
+                        } catch(error) {
+                            hideLoading();
+                            appendMessage("Rendszerhiba", "Nem sikerült kielemezni a fájlt az AI-val.", "error", false);
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            });
+        }
+
+        function initGoogleAuth() {
+            try {
+                tokenClient = google.accounts.oauth2.initTokenClient({
+                    client_id: GOOGLE_CLIENT_ID,
+                    scope: 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events',
+                    callback: (tokenResponse) => {
+                        if (tokenResponse && tokenResponse.access_token) {
+                            googleAccessToken = tokenResponse.access_token;
+                            document.getElementById('cal-status').innerHTML = '<i class="fas fa-check-circle text-green-500 mr-1"></i> <span class="text-green-500 font-bold">Naptár csatlakoztatva</span>';
+                            fetchCalendarEvents();
+                            appendMessage("Rendszer", "Google Naptár sikeresen szinkronizálva az AI memóriájával.", "system", false);
+                        }
+                    },
+                });
+            } catch(e) {}
+        }
+        function authGoogleCalendar() { if (tokenClient) tokenClient.requestAccessToken(); }
+
+        async function fetchCalendarEvents() {
+            if (!googleAccessToken) return;
+            try {
+                const most = new Date();
+                const jovoHet = new Date();
+                jovoHet.setDate(most.getDate() + 7);
+                const response = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${most.toISOString()}&timeMax=${jovoHet.toISOString()}&singleEvents=true&orderBy=startTime`, {
+                    headers: { 'Authorization': `Bearer ${googleAccessToken}` }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.items) {
+                        googleCalendarEvents = data.items.map(ev => ({
+                            id: ev.id,
+                            summary: ev.summary,
+                            start: ev.start.dateTime || ev.start.date,
+                            end: ev.end.dateTime || ev.end.date,
+                            source: 'google'
+                        }));
+                    }
+                    renderCalendar();
+                }
+            } catch (e) {}
+        }
+
+        async function createCalendarEvent(summary, startISO, endISO) {
+            if (!googleAccessToken) return;
+            try {
+                await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${googleAccessToken}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ summary: summary, start: { dateTime: startISO, timeZone: 'Europe/Budapest' }, end: { dateTime: endISO, timeZone: 'Europe/Budapest' } })
+                });
+                fetchCalendarEvents(); 
+            } catch (e) {}
+        }
+
+        async function fetchNews() {
+            isConversationStarted = true;
+            clearProactiveTimer();
+            const displayQuery = "Kérem a mai legfontosabb híreket!";
+            appendMessage("Ön", displayQuery, "user");
+            chatHistory.push({ role: "user", content: displayQuery });
+            showLoading();
+            
+            try {
+                const res = await fetch("https://api.rss2json.com/v1/api.json?rss_url=https://telex.hu/rss");
+                const data = await res.json();
+                const headlines = data.items.slice(0, 5).map(i => `- ${i.title}`).join('\n');
+                
+                const prompt = `[RENDSZER KÖZVETÍTÉS: Itt vannak a valós, mai friss hírek. Feladatod: Foglald össze ezeket a Főnöknek profin! Szalagcímek:\n${headlines}]`;
+                const tempHistory = [...chatHistory];
+                tempHistory[tempHistory.length - 1] = { role: "user", content: prompt };
+                
+                const messagesToSend = [ { role: "system", content: getSystemPrompt() }, ...tempHistory ];
+                const botReply = await fetchAIResponse(messagesToSend, 0, true);
+                
+                hideLoading();
+                const extracted = extractSpecials(botReply, Date.now());
+                appendMessage("BOTO", extracted.text, "ai", true, extracted.inlineHtml, extracted.chartDataObj);
+                
+                if (isHandsFree || config.voiceMode) speakText(extracted.text);
+                startProactiveTimer(extracted.text, displayQuery);
+            } catch(e) {
+                hideLoading();
+                appendMessage("Rendszerhiba", "Hiba az RSS lekérésekor.", "error", false);
+                chatHistory.pop();
+            }
+        }
+
+        window.triggerWikiSearch = function() {
+            const q = prompt("Mit szeretnél megkeresni a Wikipédián?");
+            if (q && q.trim() !== "") fetchWiki(q.trim());
+        };
+
+        async function fetchWiki(query) {
+            isConversationStarted = true;
+            clearProactiveTimer();
+            const displayQuery = `Keresés a Wikipédián: ${query}`;
+            appendMessage("Ön", displayQuery, "user");
+            chatHistory.push({ role: "user", content: displayQuery });
+            showLoading();
+            
+            try {
+                const res = await fetch(`https://hu.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`);
+                if (!res.ok) throw new Error("Nincs találat a Wikipédián.");
+                const data = await res.json();
+                const summary = data.extract;
+                
+                const prompt = `[RENDSZER KÖZVETÍTÉS: A Wikipédia letöltötte a(z) "${query}" szócikket. Feladatod: Add elő ezt a Főnöknek profin! Szöveg:\n"${summary}"]`;
+                const tempHistory = [...chatHistory];
+                tempHistory[tempHistory.length - 1] = { role: "user", content: prompt };
+                
+                const messagesToSend = [ { role: "system", content: getSystemPrompt() }, ...tempHistory ];
+                const botReply = await fetchAIResponse(messagesToSend, 0, true); 
+                
+                hideLoading();
+                const extracted = extractSpecials(botReply, Date.now());
+                appendMessage("BOTO", extracted.text, "ai", true, extracted.inlineHtml, extracted.chartDataObj);
+                
+                if (isHandsFree || config.voiceMode) speakText(extracted.text);
+                startProactiveTimer(extracted.text, displayQuery);
+            } catch(e) {
+                hideLoading();
+                appendMessage("Rendszerhiba", e.message, "error", false);
+                chatHistory.pop(); 
+            }
+        }
+
+        window.triggerFeynman = function(base64Text) {
+            try {
+                const text = decodeURIComponent(escape(window.atob(base64Text)));
+                sendMessageFromText(`Kérlek, magyarázd el ezt az előző gondolatodat a Feynman-módszerrel (nagyon egyszerűen, mintha egy gyereknek magyaráznál):\n\n"${text.substring(0,300)}..."`, "BOTO, kérlek magyarázd el ezt egy picit egyszerűbben! 💡");
+            } catch(e) { }
+        };
+
+        function updateLimitsUI(requests, tokens) {
+            const reqEl = document.getElementById('limit-req');
+            const tokEl = document.getElementById('limit-tok');
+            if(reqEl) reqEl.textContent = requests;
+            if(tokEl) tokEl.textContent = tokens;
+        }
+
+        function applyTheme(hexColor) {
+            document.documentElement.style.setProperty('--primary', hexColor);
+            let r = parseInt(hexColor.slice(1, 3), 16), g = parseInt(hexColor.slice(3, 5), 16), b = parseInt(hexColor.slice(5, 7), 16);
+            document.documentElement.style.setProperty('--primary-glow', `rgba(${r},${g},${b},0.4)`);
+            document.documentElement.style.setProperty('--primary-dim', `rgba(${r},${g},${b},0.15)`);
+        }
+
+        async function checkPin() { if (await pinOk()) { startSystem(); } else { pinFail(); } }
+        function checkPinOld() {
+            const input = document.getElementById('lock-pin').value;
+            if (input === config.pin) {
+                startSystem();
+            } else {
+                const btn = document.getElementById('lock-pin');
+                btn.classList.add('border-red-500');
+                setTimeout(() => btn.classList.remove('border-red-500'), 1000);
+            }
+        }
+
+        window.saveConfig = async function() {
+            const uEl = document.getElementById('api-url-input'); if (uEl) { const u = uEl.value.trim(); if (u) localStorage.setItem('botoApiUrl', u); else localStorage.removeItem('botoApiUrl'); API_URL = u || DEFAULT_API; }
+            config.voiceRate = parseFloat(document.getElementById('voice-rate').value) || 1; config.voiceName = document.getElementById('voice-select').value;
+            const kEl = document.getElementById('api-key-input');
+            if (kEl && kEl.value.trim() && kEl.value.trim() !== GROQ_API_KEY) { GROQ_API_KEY = kEl.value.trim(); localStorage.setItem('botoGroqKey', GROQ_API_KEY); kEl.value = ''; initModels(); }
+            config.theme = document.getElementById('theme-select').value;
+            config.personality = document.getElementById('personality-select').value;
+            config.proactivityWait = parseInt(document.getElementById('proactivity-select').value);
+            const pv = (document.getElementById('pin-input') || { value: '' }).value.trim(); if (pv === 'x') config.pin = ''; else if (pv) config.pin = await sha(pv);
+            const coreMemInput = document.getElementById('core-memory-input');
+            if (coreMemInput) localStorage.setItem('botoCoreMemory', coreMemInput.value);
+            localStorage.setItem('botoConfig', JSON.stringify(config));
+            applyTheme(config.theme);
+            toggleSettings();
+            appendMessage("Rendszer", "A beállítások sikeresen mentve.", "system", false);
+        };
+        
+        window.importMemoryFile = function(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result;
+                const input = document.getElementById('core-memory-input');
+                input.value = input.value + (input.value ? "\n\n" : "") + "--- IMPORTÁLT ADATOK ---\n" + text;
+                localStorage.setItem('botoCoreMemory', input.value);
+                appendMessage("Rendszer", `Fájl (${file.name}) sikeresen beolvasva az Állandó Memóriába!`, "system", false);
+            };
+            reader.readAsText(file);
+        };
+
+        
+        window.exportBackup = function() {
+            const keys = ['botoHistory','botoTodos','botoCalendar','botoCoreMemory','botoReminders','botoMedia','botoSummary','botoNotes','botoExpenses'];
+            const data = { _boto: 1, date: new Date().toISOString() };
+            keys.forEach(k => { data[k] = localStorage.getItem(k); });
+            const cfg = Object.assign({}, config); delete cfg.pin; data.botoConfig = JSON.stringify(cfg);
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+            a.download = 'BOTO_mentes_' + new Date().toISOString().slice(0,10) + '.json';
+            a.click();
+        };
+        window.importBackup = function(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!data._boto) throw new Error('Ez nem BOTO mentés.');
+                    if (!confirm('A jelenlegi adatok felülírásra kerülnek. Folytatja?')) return;
+                    Object.keys(data).forEach(k => { if (k.startsWith('boto') && data[k] !== null) {
+                        if (k === 'botoConfig') { const c = JSON.parse(data[k]); c.pin = config.pin; safeSet(k, JSON.stringify(c)); }
+                        else safeSet(k, data[k]); } });
+                    location.reload();
+                } catch (err) { appendMessage('Rendszerhiba', 'Visszaállítás sikertelen: ' + err.message, 'error', false); }
+            };
+            reader.readAsText(file);
+        };
+
+        window.clearChat = function() {
+            if(confirm("Biztosan törli a beszélgetés előzményeit? Az Állandó Memória és a teendők megmaradnak.")) {
+                localStorage.removeItem('botoHistory');
+                location.reload();
+            }
+        };
+
+        function exportChat() {
+            let text = "BOTO Beszélgetés Export\nDátum: " + new Date().toLocaleString('hu-HU') + "\n\n";
+            chatHistory.filter(m => m.role !== 'system').forEach(m => { text += `${m.role === 'user' ? 'Ön' : 'BOTO'}: ${m.content}\n\n`; });
+            const blob = new Blob([text], { type: "text/plain" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "BOTO_beszelgetes.txt";
+            a.click();
+        }
+
+        window.exportTodos = function() {
+            let text = "BOTO Teendők (TODO) Lista\nDátum: " + new Date().toLocaleString('hu-HU') + "\n\n";
+            if (todoList.length === 0) text += "Jelenleg nincsenek aktív teendők.";
+            else {
+                const pending = todoList.filter(t => !t.done);
+                const done = todoList.filter(t => t.done);
+                text += "--- AKTÍV TEENDŐK ---\n";
+                pending.forEach(t => { text += `[ ] ${t.text}\n`; });
+                text += "\n--- ELVÉGZETT TEENDŐK ---\n";
+                done.forEach(t => { text += `[X] ${t.text}\n`; });
+            }
+            const blob = new Blob([text], { type: "text/plain" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "BOTO_Teendok.txt";
+            a.click();
+        };
+
+        window.exportDevLog = function() {
+            let text = "BOTO FEJLESZTŐI NAPLÓ (DEV LOG)\nDátum: " + new Date().toLocaleString('hu-HU') + "\n\n";
+            devLogData.forEach(log => {
+                text += `[${log.time}] [${log.type}] ${log.msg}\n`;
+                if (log.details) text += `  Részletek: ${typeof log.details === 'object' ? JSON.stringify(log.details) : log.details}\n`;
+                text += `----------------------------------------\n`;
+            });
+            const blob = new Blob([text], { type: "text/plain" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "BOTO_Developer_Log.txt";
+            a.click();
+        };
+
+        function saveHistory(role, content) {
+            chatHistory.push({ role, content });
+            while(chatHistory.length > 40) { chatHistory.splice(1, 1); }
+            safeSet('botoHistory', JSON.stringify(chatHistory));
+        }
+
+        function getSystemPrompt() {
+            const most = new Date();
+            const napok = ["Vasárnap", "Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat"];
+            const ora = most.getHours();
+            const perc = most.getMinutes().toString().padStart(2,'0');
+            const idoSzoveg = `${most.getFullYear()}-${(most.getMonth()+1).toString().padStart(2,'0')}-${most.getDate().toString().padStart(2,'0')}T${ora.toString().padStart(2,'0')}:${perc.toString().padStart(2,'0')}:00`;
+            const displayTime = `${most.getFullYear()}. ${most.getMonth()+1}. ${most.getDate()}. (${napok[most.getDay()]}), ${ora}:${perc}`;
+
+            let personaStr = config.personality === 'professional' 
+                ? "Szigorúan magázódva, a legnagyobb tisztelettel beszélj vele, mindig 'Uram'-nak szólítva."
+                : "Legyél tisztelettudó (magázódj), de laza és humoros. Szólítsd 'Főnök'-nek.";
+
+            let timeContext = "";
+            if (ora >= 22 || ora < 5) timeContext = "FIGYELEM: Jelenleg késő éjszaka van. Finoman jegyezd meg, hogy lassan ideje lenne pihenni.";
+            else if (ora >= 5 && ora < 10) timeContext = "FIGYELEM: Jelenleg reggel van. Érdemes motiváló napindítóként kommunikálni.";
+
+            let coreMem = localStorage.getItem('botoCoreMemory') || "";
+            let coreContext = coreMem.trim() !== "" ? `\nÁLLANDÓ MEMÓRIA & TÉNYEK:\n${coreMem}\n` : "";
+
+            return `Te vagy BOTO, egy high-tech személyes AI asszisztens. A felhasználó a főnököd.
+JELENLEGI RENDSZERIDŐ (ISO): ${idoSzoveg}
+Kijelző idő: ${displayTime}
+AKTUÁLIS ADATOK: ${liveWeather} | Árfolyamok: ${liveCrypto}
+SZEMÉLYISÉG: ${personaStr}
+HELYZETÉRTÉKELÉS: ${timeContext}${coreContext}
+NAPTÁR ADATOK: ${calendarContextText}
+KORÁBBI BESZÉLGETÉSEK ÖSSZEFOGLALÓJA: ${localStorage.getItem('botoSummary') || 'nincs'}
+
+VISELKEDÉS ÉS KÓDOK:
+1. DIALÓGUS: SOHA ne hagyjd lógva a beszélgetést! Válaszok után mindig kérdezz vissza vagy javasolj valamit.
+2. TEENDŐK: Rejtetten használd: <TODO>Feladat szövege</TODO>.
+3. NAPTÁR: Rejtetten használd: <CALENDAR_ADD>Cím|Kezdő_ISO|Befejező_ISO</CALENDAR_ADD>.
+4. EMLÉKEZTETŐ: Rejtetten használd: <REMIND>perc_száma|Szöveg</REMIND>.
+5. ESZKÖZÖK ÉS SZÁMOLÓGÉP: Ha a felhasználó számológépet, stoppert, órát vagy időzítőt kér, használd a megfelelő kódot a válasz végén:
+- Számológép: <TOOL>calculator</TOOL>
+- Stopper: <TOOL>stopwatch</TOOL>
+- Óra: <TOOL>clock</TOOL>
+- Időzítő: <TOOL>timer|5</TOOL> (perc száma)
+- Pomodoro: <TOOL>pomodoro</TOOL>
+- Jegyzettömb: <TOOL>notes</TOOL>
+- Mértékegység-átváltó: <TOOL>converter</TOOL>
+- Költségkövető: <TOOL>expenses</TOOL>
+6. GRAFIKONOK: Ha adatokat kell vizualizálni (költségvetés, arányok), rajzolj diagramot ezzel a rejtett kóddal a válaszod végén: <CHART>Típus|Címke1:Érték1,Címke2:Érték2</CHART>. Típusok: pie (torta), bar (oszlop). Példa: <CHART>pie|Lakbér:150000,Étel:80000</CHART>.
+7. KVÍZ ÉS TANULÁS: Ha a főnök kvízt kér, KIZÁRÓLAG EZT A KÓDOT használd a kérdés feltevésére a válaszod végén:
+<QUIZ>Kérdés|Válasz1|Válasz2|Válasz3|Válasz4|HelyesVálaszSorszáma(1,2,3,4)</QUIZ>.
+**NE írd le a kérdést és a válaszokat normál szövegként!** Csak ezt a kódot generáld!
+8. RENDSZERVEZÉRLÉS: Ha a főnök zenét vagy felületkezelést kér, használd a megfelelő kódot:
+- Zene: <ACTION>music_play</ACTION>, <ACTION>music_pause</ACTION>, <ACTION>music_next</ACTION>
+- Téma: <ACTION>theme_orange</ACTION>, <ACTION>theme_blue</ACTION>, <ACTION>theme_green</ACTION>, <ACTION>theme_white</ACTION>
+- Hang: <ACTION>voice_on</ACTION>, <ACTION>voice_off</ACTION>`;
+        }
+
+        function changeZoom(direction) {
+            currentZoom += direction * 15; 
+            if (currentZoom < 50) currentZoom = 50;
+            if (currentZoom > 250) currentZoom = 250;
+            document.documentElement.style.fontSize = (currentZoom / 100) * 16 + 'px';
+            localStorage.setItem('botoZoom', currentZoom);
+            scrollToBottom();
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => {});
+            else document.exitFullscreen();
+        }
+
+        function scrollToBottom() {
+            const mainScrollArea = document.getElementById('main-scroll-area');
+            setTimeout(() => { mainScrollArea.scrollTop = mainScrollArea.scrollHeight; }, 50);
+        }
+
+        function startFocusMode(minutes) {
+            clearProactiveTimer();
+            isProactiveWaiting = true; 
+            const focusScreen = document.getElementById('focus-screen');
+            const timerDisplay = document.getElementById('focus-timer');
+            focusScreen.classList.remove('hidden');
+            let secondsLeft = minutes * 60;
+            
+            focusTimer = setInterval(() => {
+                secondsLeft--;
+                const m = Math.floor(secondsLeft / 60);
+                const s = secondsLeft % 60;
+                timerDisplay.textContent = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                if (secondsLeft <= 0) {
+                    clearInterval(focusTimer);
+                    focusScreen.classList.add('hidden');
+                    isProactiveWaiting = false; 
+                    speakText("Uram, a fókusz mód lejárt. Gratulálok a hatékony munkához!");
+                    appendMessage("BOTO", "A fókusz mód lejárt, Uram. Gratulálok a hatékony munkához! Miben segíthetek most?", "ai");
+                }
+            }, 1000);
+        }
+
+        function exitFocusMode() {
+            clearInterval(focusTimer);
+            document.getElementById('focus-screen').classList.add('hidden');
+            isProactiveWaiting = false;
+        }
+
+        function initSpeechRecognition() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRec) {
+                speechRec = new SpeechRec();
+                speechRec.lang = 'hu-HU';
+                speechRec.continuous = false; 
+                
+                speechRec.onstart = () => { 
+                    isRecognizing = true;
+                    const micIcon = document.getElementById('mic-icon');
+                    if(micIcon) micIcon.classList.add('animate-pulse', 'text-red-500'); 
+                };
+                
+                speechRec.onresult = (event) => { 
+                    const current = event.resultIndex;
+                    const transcript = event.results[current][0].transcript;
+                    const inputField = document.getElementById('user-input');
+                    inputField.value += (inputField.value ? " " : "") + transcript;
+                };
+                
+                speechRec.onerror = (event) => {
+                    devLog("warning", "Mikrofon hiba vagy nincs hang", event.error);
+                    isRecognizing = false;
+                    const micIcon = document.getElementById('mic-icon');
+                    if(micIcon) micIcon.classList.remove('animate-pulse', 'text-red-500'); 
+                    
+                    if (['not-allowed','service-not-allowed','network'].includes(event.error)) { micFail(event.error); return; }
+                    if (false) {
+                        appendMessage("Rendszerhiba", "A mikrofon használata megtagadva. Kérem, engedélyezze a böngésző beállításaiban!", "error", false);
+                        if (isHandsFree) toggleHandsFree(); 
+                    }
+                };
+
+                speechRec.onend = () => { 
+                    isRecognizing = false;
+                    const micIcon = document.getElementById('mic-icon');
+                    if(micIcon) micIcon.classList.remove('animate-pulse', 'text-red-500'); 
+                    
+                    if (isHandsFree) {
+                        if (window.speechSynthesis && window.speechSynthesis.speaking) return;
+                        
+                        const inputVal = document.getElementById('user-input').value.trim();
+                        if (inputVal) {
+                            document.getElementById('send-btn').click();
+                        } else {
+                            setTimeout(() => startListening(), 500); 
+                        }
+                    }
+                };
+            } else if (navigator.mediaDevices && window.MediaRecorder) { useWhisper = true; } else { document.getElementById('mic-btn').style.display = 'none'; document.getElementById('hands-free-btn').style.display = 'none'; }
+        }
+
+        function startListeningNative() { 
+            if (!speechRec) return;
+            if (isRecognizing) {
+                if (!isHandsFree) speechRec.stop();
+                return;
+            }
+            try { speechRec.start(); } catch(e) { isRecognizing = false; initSpeechRecognition(); } 
+        }
+        
+        function toggleHandsFree() {
+            isHandsFree = !isHandsFree;
+            const hfBtn = document.getElementById('hands-free-btn');
+            
+            if (isHandsFree) {
+                hfBtn.classList.add('text-green-500', 'bg-green-900/30');
+                hfBtn.classList.remove('text-neutral-400');
+                appendMessage("Rendszer", "Hands-Free (Kéz nélküli) mód BEKAPCSOLVA. A mikrofon folyamatosan hallgatja az utasításokat.", "system", false);
+                startListening();
+            } else {
+                hfBtn.classList.remove('text-green-500', 'bg-green-900/30');
+                hfBtn.classList.add('text-neutral-400');
+                stopWhisper(true); if (speechRec && isRecognizing && !useWhisper) speechRec.stop();
+                window.speechSynthesis.cancel();
+                appendMessage("Rendszer", "Hands-Free mód KIKAPCSOLVA.", "system", false);
+            }
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); 
+                
+                stopWhisper(true); if (speechRec && isRecognizing) { try { speechRec.abort(); } catch(e){} }
+                
+                const cleanText = text.replace(/[*_#`~>]/g, '')
+                    .replace(/<TODO>.*?<\/TODO>/g, '')
+                    .replace(/<CALENDAR_ADD>.*?<\/CALENDAR_ADD>/g, '')
+                    .replace(/<REMIND>.*?<\/REMIND>/g, '')
+                    .replace(/<TOOL>.*?<\/TOOL>/g, '')
+                    .replace(/<CHART>.*?<\/CHART>/g, '')
+                    .replace(/<QUIZ>.*?<\/QUIZ>/g, '')
+                    .replace(/<ACTION>.*?<\/ACTION>/g, '');
+                
+                if (!cleanText.trim() && isHandsFree) {
+                    setTimeout(() => startListening(), 500);
+                    return;
+                }
+
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'hu-HU'; utterance.rate = config.voiceRate || 1; const vv = speechSynthesis.getVoices().find(v => v.name === config.voiceName); if (vv) utterance.voice = vv; showStop(true);
+                window.currentUtterance = utterance;
+
+                utterance.onend = () => { showStop(false); if (isHandsFree) setTimeout(() => startListening(), 500); };
+                utterance.onerror = () => { showStop(false); if (isHandsFree) setTimeout(() => startListening(), 500); };
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        window.handleQuizAnswer = function(qId, selected, correct, answerText) {
+            const container = document.getElementById(qId);
+            const buttons = container.querySelectorAll('button');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx + 1 === correct) {
+                    btn.classList.remove('bg-neutral-900', 'border-neutral-800');
+                    btn.classList.add('bg-green-900/50', 'border-green-500', 'text-green-400');
+                } else if (idx + 1 === selected && selected !== correct) {
+                    btn.classList.remove('bg-neutral-900', 'border-neutral-800');
+                    btn.classList.add('bg-red-900/50', 'border-red-500', 'text-red-400');
+                }
+            });
+            
+            const isCorrect = (selected === correct);
+            setTimeout(() => {
+                sendMessageFromText(
+                    `A kvízre a(z) "${answerText}" választ adtam, ami ${isCorrect ? 'helyes' : 'helytelen'}. Kérlek, röviden értékeld, magyarázd el miért, és jöhet a következő kérdés!`,
+                    `Kvíz válasz elküldve: ${answerText}`
+                );
+            }, 1000);
+        };
+
+        function extractSpecials(text, msgId) {
+            let processedText = text;
+            let inlineHtml = "";
+            let chartHtml = "";
+            let chartDataObj = null;
+
+            const actionRegex = /<ACTION>(.*?)<\/ACTION>/g;
+            let actionMatch;
+            while ((actionMatch = actionRegex.exec(processedText)) !== null) {
+                const act = actionMatch[1].trim();
+                setTimeout(() => handleSystemAction(act), 300);
+            }
+            processedText = processedText.replace(/<ACTION>.*?<\/ACTION>/g, '');
+
+            const todoRegex = /<TODO>(.*?)<\/TODO>/g;
+            let match;
+            let foundTodo = false;
+            while ((match = todoRegex.exec(processedText)) !== null) {
+                todoList.push({ id: Date.now() + Math.random(), text: match[1], done: false });
+                foundTodo = true;
+            }
+            if (foundTodo) {
+                localStorage.setItem('botoTodos', JSON.stringify(todoList));
+                renderTodos();
+                document.getElementById('todo-panel').classList.remove('hidden');
+            }
+            processedText = processedText.replace(/<TODO>.*?<\/TODO>/g, '');
+
+            const calRegex = /<CALENDAR_ADD>(.*?)<\/CALENDAR_ADD>/g;
+            let calMatch;
+            let foundCal = false;
+            while ((calMatch = calRegex.exec(processedText)) !== null) {
+                const parts = calMatch[1].split('|');
+                if (parts.length === 3) {
+                    localCalendarEvents.push({ id: Date.now() + Math.random(), summary: parts[0], start: parts[1], end: parts[2], source: 'local' });
+                    foundCal = true;
+                    createCalendarEvent(parts[0], parts[1], parts[2]); // Google sync a háttérben, ha aktív
+                }
+            }
+            if (foundCal) {
+                localStorage.setItem('botoCalendar', JSON.stringify(localCalendarEvents));
+                renderCalendar();
+                const calP = document.getElementById('calendar-panel');
+                if (calP) calP.classList.remove('hidden');
+            }
+            processedText = processedText.replace(/<CALENDAR_ADD>.*?<\/CALENDAR_ADD>/g, '');
+
+            const remindRegex = /<REMIND>(.*?)\|(.*?)<\/REMIND>/g;
+            let remindMatch;
+            while ((remindMatch = remindRegex.exec(processedText)) !== null) {
+                const minutes = parseFloat(remindMatch[1]);
+                const message = remindMatch[2];
+                if (!isNaN(minutes)) {
+                    scheduleReminder(message, Date.now() + minutes * 60000);
+                    appendMessage("Rendszer", `Emlékeztető a háttérben beállítva: ${minutes} perc múlva.`, "system", false);
+                }
+            }
+            processedText = processedText.replace(/<REMIND>.*?<\/REMIND>/g, '');
+
+            const toolRegex = /<TOOL>(.*?)<\/TOOL>/g;
+            let toolMatch;
+            while ((toolMatch = toolRegex.exec(processedText)) !== null) {
+                const parts = toolMatch[1].split('|');
+                showToolWidget(parts[0], parts[1]);
+            }
+            processedText = processedText.replace(/<TOOL>.*?<\/TOOL>/g, '');
+
+            const quizRegex = /<QUIZ>(.*?)<\/QUIZ>/g;
+            let quizCounter = 0;
+            processedText = processedText.replace(quizRegex, (fullMatch, p1) => {
+                const parts = p1.split('|');
+                if (parts.length >= 6) {
+                    const question = parts[0];
+                    const a1 = parts[1];
+                    const a2 = parts[2];
+                    const a3 = parts[3];
+                    const a4 = parts[4];
+                    const correct = parseInt(parts[5]);
+                    const qId = 'quiz-' + Date.now() + '-' + (++quizCounter);
+                    
+                    inlineHtml += `
+                        <div class="mt-[1rem] bg-neutral-950 border border-theme-dim p-[1.2rem] rounded-xl shadow-[0_4px_15px_rgba(0,0,0,0.5)] w-full" id="${qId}">
+                            <h4 class="font-bold text-theme mb-[1rem] text-[1.1rem]"><i class="fas fa-question-circle mr-2"></i> ${esc(question)}</h4>
+                            <div class="flex flex-col gap-[0.5rem]">
+                                <button onclick="handleQuizAnswer('${qId}', 1, ${correct}, this.textContent)" class="w-full text-left p-[0.75rem] rounded-lg bg-neutral-900 border border-neutral-800 hover:border-theme transition-colors font-medium">${esc(a1)}</button>
+                                <button onclick="handleQuizAnswer('${qId}', 2, ${correct}, this.textContent)" class="w-full text-left p-[0.75rem] rounded-lg bg-neutral-900 border border-neutral-800 hover:border-theme transition-colors font-medium">${esc(a2)}</button>
+                                <button onclick="handleQuizAnswer('${qId}', 3, ${correct}, this.textContent)" class="w-full text-left p-[0.75rem] rounded-lg bg-neutral-900 border border-neutral-800 hover:border-theme transition-colors font-medium">${esc(a3)}</button>
+                                <button onclick="handleQuizAnswer('${qId}', 4, ${correct}, this.textContent)" class="w-full text-left p-[0.75rem] rounded-lg bg-neutral-900 border border-neutral-800 hover:border-theme transition-colors font-medium">${esc(a4)}</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return ''; 
+            });
+
+            const chartRegex = /<CHART>(.*?)<\/CHART>/g;
+            let chartMatch = chartRegex.exec(processedText);
+            if (chartMatch) {
+                const rawData = chartMatch[1];
+                const parts = rawData.split('|');
+                if (parts.length === 2) {
+                    const type = parts[0];
+                    const items = parts[1].split(',');
+                    const labels = [];
+                    const dataVals = [];
+                    items.forEach(item => {
+                        const [label, val] = item.split(':');
+                        if (label && val) { labels.push(label.trim()); dataVals.push(parseFloat(val.trim())); }
+                    });
+                    const canvasId = `chart-${msgId}`;
+                    chartHtml = `<div class="mt-[1rem] bg-neutral-950 p-[1rem] rounded-xl border border-neutral-800 w-full max-w-[25rem] aspect-square relative"><canvas id="${canvasId}"></canvas></div>`;
+                    chartDataObj = { canvasId, type, labels, dataVals };
+                }
+                processedText = processedText.replace(/<CHART>.*?<\/CHART>/g, '');
+            }
+
+            return { text: processedText.trim(), inlineHtml: inlineHtml + chartHtml, chartDataObj };
+        }
+
+        const customCanvasBackgroundColor = {
+            id: 'customCanvasBackgroundColor',
+            beforeDraw: (chart, args, options) => {
+                const {ctx} = chart;
+                ctx.save();
+                ctx.globalCompositeOperation = 'destination-over';
+                ctx.fillStyle = options.color || '#0a0a0a';
+                ctx.fillRect(0, 0, chart.width, chart.height);
+                ctx.restore();
+            }
+        };
+
+        function renderChart(chartDataObj) {
+            if (!chartDataObj) return;
+            const ctx = document.getElementById(chartDataObj.canvasId);
+            if (!ctx) return;
+            
+            new Chart(ctx, {
+                type: chartDataObj.type,
+                data: {
+                    labels: chartDataObj.labels,
+                    datasets: [{
+                        label: 'Adatok',
+                        data: chartDataObj.dataVals,
+                        backgroundColor: [config.theme, '#3b82f6', '#10b981', '#ef4444', '#a855f7', '#eab308'],
+                        borderColor: '#0a0a0a',
+                        borderWidth: 2
+                    }]
+                },
+                plugins: [customCanvasBackgroundColor],
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { labels: { color: '#e5e5e5' } },
+                        customCanvasBackgroundColor: { color: '#0a0a0a' }
+                    },
+                    scales: (chartDataObj.type === 'bar' || chartDataObj.type === 'line') ? {
+                        y: { ticks: { color: '#a3a3a3' }, grid: { color: '#262626' } },
+                        x: { ticks: { color: '#a3a3a3' }, grid: { color: '#262626' } }
+                    } : {},
+                    animation: {
+                        onComplete: function() {
+                            const canvasEl = document.getElementById(chartDataObj.canvasId);
+                            if(canvasEl && !mediaLibrary.find(m => m.id === chartDataObj.canvasId)) {
+                                const base64 = canvasEl.toDataURL('image/png');
+                                if (mediaLibrary.length >= 20) mediaLibrary.shift();
+                                mediaLibrary.push({
+                                    id: chartDataObj.canvasId,
+                                    url: base64,
+                                    date: new Date().toLocaleString('hu-HU')
+                                });
+                                safeSet('botoMedia', JSON.stringify(mediaLibrary));
+                                renderMediaLibrary();
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderMediaLibrary() {
+            const container = document.getElementById('media-list-container');
+            if(!container) return;
+            container.innerHTML = '';
+            
+            if (mediaLibrary.length === 0) { 
+                container.innerHTML = '<p class="text-[0.8rem] text-neutral-500 italic">Még nem generáltál grafikont vagy képet.</p>'; 
+                return; 
+            }
+            
+            mediaLibrary.slice().reverse().forEach(media => {
+                const div = document.createElement('div');
+                div.className = "bg-neutral-900 border border-neutral-800 rounded-xl p-3 relative group shadow-sm";
+                div.innerHTML = `
+                    <div class="text-[0.7rem] text-theme mb-2 font-bold tracking-widest"><i class="far fa-clock mr-1"></i>${media.date}</div>
+                    <div class="bg-black rounded-lg overflow-hidden flex items-center justify-center p-2 mb-3 border border-neutral-800">
+                        <img src="${media.url}" class="w-full h-auto rounded" />
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <button onclick="downloadMedia('${media.id}')" class="text-[0.8rem] bg-theme text-black px-4 py-1.5 rounded-lg font-bold hover:brightness-110 shadow-theme"><i class="fas fa-download mr-1"></i> Letöltés</button>
+                        <button onclick="deleteMedia('${media.id}')" class="text-red-500/50 hover:text-red-500 transition-colors" title="Törlés a Médiatárból"><i class="fas fa-trash text-[1rem]"></i></button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        window.downloadMedia = function(id) {
+            const media = mediaLibrary.find(m => m.id === id);
+            if(media) {
+                const a = document.createElement('a');
+                a.href = media.url;
+                a.download = `BOTO_Diagram_${id}.png`;
+                a.click();
+            }
+        };
+
+        window.deleteMedia = function(id) {
+            mediaLibrary = mediaLibrary.filter(m => m.id !== id);
+            safeSet('botoMedia', JSON.stringify(mediaLibrary));
+            renderMediaLibrary();
+        };
+
+        function scheduleReminder(msg, due, id) {
+            id = id || (Date.now() + '-' + Math.random());
+            let list = []; try { list = JSON.parse(localStorage.getItem('botoReminders')) || []; } catch (e) {}
+            if (!list.find(r => r.id === id)) { list.push({ id, msg, due }); safeSet('botoReminders', JSON.stringify(list)); }
+            const wait = Math.min(Math.max(0, due - Date.now()), 2147000000);
+            setTimeout(() => {
+                let l = []; try { l = JSON.parse(localStorage.getItem('botoReminders')) || []; } catch (e) {}
+                if (!l.find(r => r.id === id)) return;
+                safeSet('botoReminders', JSON.stringify(l.filter(r => r.id !== id)));
+                triggerReminder(msg);
+            }, wait);
+        }
+        function restoreReminders() {
+            let list = []; try { list = JSON.parse(localStorage.getItem('botoReminders')) || []; } catch (e) {}
+            list.forEach(r => scheduleReminder(r.msg, r.due, r.id));
+        }
+        function triggerReminder(text) {
+            devLog("system", `Emlékeztető lejárt: ${text}`);
+            const reminderMsg = `⏰ **EMLÉKEZTETŐ:** ${text}`;
+            appendMessage("BOTO", reminderMsg, "ai", true);
+            speakText("Uram, emlékeztetője érkezett: " + text);
+        }
+
+        window.deleteLocalEvent = function(id) {
+            localCalendarEvents = localCalendarEvents.filter(ev => ev.id !== id);
+            localStorage.setItem('botoCalendar', JSON.stringify(localCalendarEvents));
+            renderCalendar();
+        };
+
+        window.exportCalendar = function() {
+            let text = "BOTO Naptár Export\nDátum: " + new Date().toLocaleString('hu-HU') + "\n\n";
+            const allEvents = [...localCalendarEvents, ...googleCalendarEvents].sort((a, b) => new Date(a.start) - new Date(b.start));
+            
+            if (allEvents.length === 0) text += "Nincsenek események.";
+            else {
+                allEvents.forEach(ev => {
+                    const startStr = new Date(ev.start).toLocaleString('hu-HU');
+                    const srcStr = ev.source === 'google' ? '[Google]' : '[Helyi]';
+                    text += `${startStr} - ${ev.summary} ${srcStr}\n`;
+                });
+            }
+            const blob = new Blob([text], { type: "text/plain" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "BOTO_Naptar.txt";
+            a.click();
+        };
+
+        function renderCalendar() {
+            const container = document.getElementById('calendar-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+            
+            const allEvents = [...localCalendarEvents, ...googleCalendarEvents].sort((a, b) => new Date(a.start) - new Date(b.start));
+            const now = new Date();
+            const futureEvents = allEvents.filter(ev => new Date(ev.start) >= now || new Date(ev.end) >= now);
+
+            if (futureEvents.length === 0) { 
+                container.innerHTML = '<p class="text-[0.8rem] text-neutral-500 italic">Nincsenek közelgő események.</p>'; 
+            } else {
+                futureEvents.forEach(ev => {
+                    const div = document.createElement('div');
+                    div.className = "bg-neutral-900 border border-neutral-800 rounded-xl p-3 relative shadow-sm mb-2 group";
+                    const isGoogle = ev.source === 'google';
+                    const sourceIcon = isGoogle ? '<i class="fab fa-google text-blue-500 ml-2 text-[0.7rem]" title="Google Naptár"></i>' : '<i class="fas fa-hdd text-theme ml-2 text-[0.7rem]" title="Helyi Naptár"></i>';
+                    const editBtn = isGoogle ? '' : `<button onclick="editLocalEvent(${ev.id})" class="absolute top-2 right-8 text-neutral-500 hover:text-theme opacity-0 group-hover:opacity-100"><i class="fas fa-pen text-[0.7rem]"></i></button>`;
+                    const delBtn = isGoogle ? '' : `<button onclick="deleteLocalEvent(${ev.id})" class="absolute top-2 right-2 text-red-500/50 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"><i class="fas fa-trash text-[0.8rem]"></i></button>`;
+                    
+                    const startDate = new Date(ev.start).toLocaleString('hu-HU', {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'});
+                    
+                    div.innerHTML = `
+                        <div class="text-[0.7rem] text-neutral-400 mb-1 font-bold tracking-widest">${startDate} ${sourceIcon}</div>
+                        <div class="text-[0.9rem] text-neutral-200 font-medium">${esc(ev.summary)}</div>
+                        ${delBtn}${editBtn}
+                    `;
+                    container.appendChild(div);
+                });
+            }
+
+            if (futureEvents.length > 0) {
+                calendarContextText = "Közelgő események:\n" + futureEvents.slice(0, 10).map(ev => `- ${ev.summary} (${new Date(ev.start).toLocaleString('hu-HU')})`).join('\n');
+            } else {
+                calendarContextText = "Nincsenek közelgő események a naptárban.";
+            }
+        }
+
+        function renderTodos() {
+            const list = document.getElementById('todo-list-container');
+            list.innerHTML = '';
+            if (todoList.length === 0) { list.innerHTML = '<p class="text-[0.8rem] text-neutral-500 italic">Nincsenek aktív teendők.</p>'; return; }
+            todoList.forEach(todo => {
+                const div = document.createElement('div');
+                div.className = `flex items-center gap-[0.5rem] p-[0.5rem] rounded-lg bg-neutral-900 border ${todo.done ? 'border-neutral-800' : 'border-theme-dim'} mb-[0.5rem]`;
+                div.innerHTML = `
+                    <button onclick="toggleTodo(${todo.id})" class="w-[1.2rem] h-[1.2rem] rounded border border-theme flex items-center justify-center shrink-0 transition-all ${todo.done ? 'bg-theme' : 'bg-transparent'}">
+                        ${todo.done ? '<i class="fas fa-check text-black text-[0.7rem]"></i>' : ''}
+                    </button>
+                    <span class="text-[0.9rem] flex-1 ${todo.done ? 'line-through text-neutral-600' : 'text-neutral-200'}">${esc(todo.text)}</span>
+                    <button onclick="deleteTodo(${todo.id})" class="text-red-500/50 hover:text-red-500"><i class="fas fa-trash text-[0.8rem]"></i></button>
+                `;
+                list.appendChild(div);
+            });
+        }
+        function toggleTodo(id) { const todo = todoList.find(t => t.id === id); if(todo) { todo.done = !todo.done; localStorage.setItem('botoTodos', JSON.stringify(todoList)); renderTodos(); } }
+        function deleteTodo(id) { todoList = todoList.filter(t => t.id !== id); localStorage.setItem('botoTodos', JSON.stringify(todoList)); renderTodos(); }
+
+        function appendMessage(sender, text, type, save = true, inlineHtml = "", chartDataObj = null) {
+            if (type === 'system') text = esc(text);
+            const chatContainer = document.getElementById('chat-container');
+            const msgDiv = document.createElement('div');
+            
+            if (type === 'system') {
+                msgDiv.className = `flex w-full mb-[1.5rem] justify-center`;
+                msgDiv.innerHTML = `<div class="bg-neutral-900 border border-theme-dim text-neutral-400 text-[0.8rem] px-4 py-2 rounded-full italic"><i class="fas fa-info-circle text-theme mr-2"></i>${text}</div>`;
+                chatContainer.appendChild(msgDiv);
+                scrollToBottom();
+                return;
+            }
+
+            msgDiv.className = `flex w-full mb-[1.5rem] ${type === 'user' ? 'justify-end' : 'justify-start'}`;
+
+            let htmlContent = "";
+            if (type === 'user') {
+                const formattedText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                htmlContent = `
+                    <div class="max-w-[75%] flex flex-col items-end">
+                        <span class="text-[0.7rem] text-neutral-500 mb-[0.375rem] mr-[0.25rem] font-semibold uppercase tracking-widest">Ön</span>
+                        <div class="px-[1.5rem] py-[1.25rem] bg-theme text-black rounded-[1.5rem] rounded-br-sm shadow-theme font-medium selectable-text">
+                            <div class="whitespace-pre-wrap leading-relaxed text-[1rem]">${formattedText}</div>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'error') {
+                htmlContent = `
+                    <div class="w-[3rem] h-[3rem] rounded-full bg-neutral-950 border border-red-500/50 flex flex-shrink-0 items-center justify-center mr-[0.75rem] mt-[0.25rem]">
+                        <i class="fas fa-exclamation-triangle text-red-500 text-[1.25rem]"></i>
+                    </div>
+                    <div class="max-w-[75%] flex flex-col items-start">
+                        <span class="text-[0.7rem] text-neutral-500 mb-[0.375rem] ml-[0.25rem] font-semibold uppercase tracking-widest">Rendszerhiba</span>
+                        <div class="px-[1.5rem] py-[1.25rem] bg-red-950/80 text-red-200 border border-red-700/50 rounded-[1.5rem] rounded-bl-sm selectable-text">
+                            <div class="whitespace-pre-wrap leading-relaxed text-[1rem]">${esc(text)}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                let formattedText = text;
+                try { formattedText = marked.parse(text); } catch (e) { formattedText = esc(text); }
+                if (window.DOMPurify) formattedText = DOMPurify.sanitize(formattedText);
+                window.__msgStore = window.__msgStore || []; const speakIdx = window.__msgStore.push(text) - 1;
+                
+                let feynmanBtn = "";
+                try {
+                    const cleanText = text.replace(/<[^>]*>?/gm, ''); 
+                    const safe64 = window.btoa(unescape(encodeURIComponent(cleanText)));
+                    feynmanBtn = `<button onclick="window.triggerFeynman('${safe64}')" class="text-neutral-600 hover-text-theme opacity-0 group-hover:opacity-100 transition-opacity ml-2" title="Feynman - Egyszerűsítés"><i class="fas fa-lightbulb text-[0.8rem]"></i></button>`;
+                } catch(e) {}
+
+                htmlContent = `
+                    <div class="w-[3rem] h-[3rem] rounded-full bg-neutral-950 border border-theme-dim flex flex-shrink-0 items-center justify-center mr-[0.75rem] mt-[0.25rem] shadow-theme relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-theme-dim animate-pulse"></div>
+                        <i class="fas fa-bolt text-theme text-[1.25rem] relative z-10 transition-transform group-hover:scale-110"></i>
+                    </div>
+                    <div class="max-w-[75%] flex flex-col items-start group">
+                        <div class="flex items-center gap-[0.5rem] mb-[0.375rem] ml-[0.25rem]">
+                            <span class="text-[0.7rem] text-neutral-500 font-semibold uppercase tracking-widest">${sender}</span>
+                            <button onclick="speakText(window.__msgStore[${speakIdx}])" class="text-neutral-600 hover-text-theme opacity-0 group-hover:opacity-100 transition-opacity" title="Felolvasás"><i class="fas fa-volume-up text-[0.8rem]"></i></button>
+                            ${feynmanBtn}
+                        </div>
+                        <div class="px-[1.5rem] py-[1.25rem] bg-neutral-900 text-neutral-200 border border-neutral-800 rounded-[1.5rem] rounded-bl-sm shadow-[0_4px_15px_rgba(0,0,0,0.5)] selectable-text w-full">
+                            <div class="prose whitespace-pre-wrap leading-relaxed text-[1rem] w-full">${formattedText}</div>
+                            ${inlineHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            msgDiv.innerHTML = htmlContent;
+            chatContainer.appendChild(msgDiv);
+            if (chartDataObj) setTimeout(() => renderChart(chartDataObj), 50);
+            scrollToBottom();
+            if(save) saveHistory(type === 'user' ? 'user' : 'assistant', text);
+        }
+
+        async function initModels() {
+            if (!GROQ_API_KEY) { currentModel = 'Nincs API kulcs'; updateModelBadge(); return; }
+            try {
+                const response = await fetch(API_URL.replace('/chat/completions','/models'), { headers: { 'Authorization': `Bearer ${GROQ_API_KEY}` } });
+                const data = await response.json();
+                if (data && data.data) {
+                    availableModelsList = data.data.map(m => m.id).filter(id => {
+                        const lId = id.toLowerCase();
+                        return !lId.includes("whisper") && !lId.includes("canopylabs") && !lId.includes("guard");
+                    });
+                    
+                    const preferred = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768", "gemma2-9b-it"];
+                    currentModel = preferred.find(m => availableModelsList.includes(m)) || availableModelsList[0] || "Lekérdezés sikertelen";
+                    
+                    const select = document.getElementById('model-select');
+                    if(select) {
+                        select.innerHTML = '';
+                        availableModelsList.forEach(m => {
+                            const opt = document.createElement('option');
+                            opt.value = m;
+                            opt.textContent = m;
+                            if(m === currentModel) opt.selected = true;
+                            select.appendChild(opt);
+                        });
+                    }
+                    updateModelBadge();
+                }
+            } catch (error) { currentModel = "Kapcsolódási hiba"; updateModelBadge(); }
+        }
+
+        function changeModel(newModel) {
+            currentModel = newModel;
+            updateModelBadge();
+        }
+
+        function updateModelBadge() { const badge = document.getElementById('model-badge'); if (badge) badge.innerHTML = `Online &bull; Groq: ${currentModel}`; }
+
+        function isConversationEnding(text) {
+            const lowerText = text.toLowerCase();
+            const byeWords = ['viszlát', 'viszontlátásra', 'jó éjszakát', 'jó éjt', 'szép napot', 'később beszélünk', 'minden jót', 'elköszön', 'köszi, ennyi'];
+            return byeWords.some(word => lowerText.includes(word));
+        }
+
+        function startProactiveTimer(botReply, userMessage) {
+            clearProactiveTimer();
+            if (config.proactivityWait <= 0 || !isConversationStarted) return; 
+            if (isConversationEnding(botReply) || isConversationEnding(userMessage)) return; 
+            if (consecutiveProactiveCount >= 3) return; 
+
+            isProactiveWaiting = true;
+            let waitTime = config.proactivityWait + (botReply.length * 50); 
+            if (waitTime > 60000) waitTime = 60000;
+
+            proactiveTimer = setTimeout(async () => {
+                if (!isProactiveWaiting || document.hidden) return;
+                consecutiveProactiveCount++; 
+                
+                showLoading();
+                const prompt = "[Rendszer: Az Úr egy ideje nem válaszolt. Írj egy nagyon rövid (1 mondatos), proaktív kérdést.]";
+                
+                const tempHistory = [...chatHistory, { role: "user", content: prompt }];
+                const messagesToSend = [ { role: "system", content: getSystemPrompt() }, ...tempHistory ];
+                
+                try {
+                    const response = await fetchAIResponse(messagesToSend, 0);
+                    hideLoading();
+                    const extracted = extractSpecials(response, Date.now());
+                    appendMessage("BOTO", extracted.text, "ai", true, extracted.inlineHtml, extracted.chartDataObj);
+                    
+                    if (isHandsFree || config.voiceMode) speakText(extracted.text);
+                    startProactiveTimer(extracted.text, ""); 
+                } catch (e) { hideLoading(); }
+            }, waitTime);
+        }
+
+        function clearProactiveTimer() { clearTimeout(proactiveTimer); isProactiveWaiting = false; }
+
+        function showLoading() {
+            const chatContainer = document.getElementById('chat-container');
+            const div = document.createElement('div');
+            div.id = 'loading-indicator';
+            div.className = `flex w-full mb-[1.5rem] justify-start`;
+            div.innerHTML = `
+                <div class="w-[3rem] h-[3rem] rounded-full bg-neutral-950 border border-theme-dim flex flex-shrink-0 items-center justify-center mr-[0.75rem] mt-[0.25rem] shadow-theme">
+                    <i class="fas fa-bolt text-theme text-[1.25rem]"></i>
+                </div>
+                <div class="max-w-[80%] flex flex-col items-start">
+                    <span class="text-[0.7rem] text-neutral-500 mb-[0.375rem] ml-[0.25rem] font-semibold uppercase tracking-widest">Gondolkodik...</span>
+                    <div class="px-[1.5rem] py-[1.25rem] rounded-[1.5rem] bg-neutral-900 border border-neutral-800 rounded-bl-sm shadow-sm flex items-center gap-[0.5rem]">
+                        <span class="w-[0.75rem] h-[0.75rem] rounded-full bg-theme animate-pulse"></span>
+                        <span class="w-[0.75rem] h-[0.75rem] rounded-full bg-theme animate-pulse" style="animation-delay: 0.2s"></span>
+                        <span class="w-[0.75rem] h-[0.75rem] rounded-full bg-theme animate-pulse" style="animation-delay: 0.4s"></span>
+                    </div>
+                </div>
+            `;
+            chatContainer.appendChild(div);
+            scrollToBottom();
+        }
+
+        function hideLoading() { const indicator = document.getElementById('loading-indicator'); if (indicator) indicator.remove(); const lb = document.getElementById('live-bubble'); if (lb) lb.remove(); }
+
+        async function fetchAIResponse(messagesArray, retryCount = 0, noFallback = false, onChunk = null) {
+            if (!GROQ_API_KEY) throw new Error('Nincs Groq API kulcs megadva. Nyissa meg a Rendszervezérlőt (fogaskerék) és adja meg.');
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${GROQ_API_KEY}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ model: currentModel, messages: messagesArray, temperature: 0.7, max_tokens: 2048, stream: !!onChunk })
+            });
+
+            try {
+                const remReqs = response.headers.get('x-ratelimit-remaining-requests');
+                const remTokens = response.headers.get('x-ratelimit-remaining-tokens');
+                if (remReqs || remTokens) updateLimitsUI(remReqs || '-', remTokens || '-');
+            } catch(e) {}
+
+            if (!response.ok) {
+                if (!noFallback && (response.status === 429 || response.status === 403 || response.status === 400 || response.status === 404) && retryCount < availableModelsList.length - 1) {
+                    const currentIndex = availableModelsList.indexOf(currentModel);
+                    const nextModel = availableModelsList[(currentIndex + 1) % availableModelsList.length];
+                    
+                    if (nextModel && nextModel !== currentModel) {
+                        currentModel = nextModel;
+                        updateModelBadge();
+                        const select = document.getElementById('model-select');
+                        if(select) select.value = currentModel; 
+                        
+                        await new Promise(r => setTimeout(r, 500)); 
+                        return fetchAIResponse(messagesArray, retryCount + 1, noFallback, onChunk);
+                    }
+                }
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error?.message || `HTTP hiba: ${response.status}`);
+            }
+
+            if (onChunk) {
+                const rd = response.body.getReader(), dec = new TextDecoder(); let buf = '', full = '';
+                while (true) {
+                    const { done, value } = await rd.read(); if (done) break;
+                    buf += dec.decode(value, { stream: true }); const lines = buf.split('\n'); buf = lines.pop();
+                    for (const l of lines) { const t = l.trim(); if (!t.startsWith('data:')) continue; const d = t.slice(5).trim(); if (d === '[DONE]') continue;
+                        try { const c = JSON.parse(d).choices[0].delta?.content; if (c) { full += c; onChunk(full); } } catch (e) {} }
+                }
+                return full;
+            }
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+
+        async function sendMessage(event) {
+            if (event) event.preventDefault();
+            const inputField = document.getElementById('user-input');
+            const text = inputField.value.trim();
+            if (!text) return;
+            inputField.value = '';
+
+            const lower = text.toLowerCase();
+            const focusMatch = lower.match(/fókusz.*?(\d+)/);
+            if (focusMatch) {
+                appendMessage("Ön", text, "user", false);
+                startFocusMode(parseInt(focusMatch[1]));
+                return;
+            }
+
+            if (lower.startsWith('/wiki ')) {
+                fetchWiki(text.substring(6).trim());
+                return;
+            }
+
+            if (lower.startsWith('/keres ')) { const q = lower.slice(7).trim(); const hits = chatHistory.filter(m => m.content.toLowerCase().includes(q));
+                appendMessage('Rendszer', hits.length ? hits.length + ' találat: ' + hits.slice(-5).map(m => (m.role === 'user' ? 'Ön' : 'BOTO') + ': ' + m.content.slice(0, 80)).join(' | ') : 'Nincs találat.', 'system', false); return; }
+            if (lower === '/újra') { const li = [...chatHistory].reverse().findIndex(m => m.role === 'user'); if (li < 0) return; const idx = chatHistory.length - 1 - li; const t = chatHistory[idx].content;
+                chatHistory.splice(idx); safeSet('botoHistory', JSON.stringify(chatHistory)); sendMessageFromText(t, t + ' (újra)'); return; }
+            // Gyorsparancsok közvetlen kezelése a maximális reakcióidőért
+            if (lower.includes('számológép') || lower.includes('kalkulátor')) {
+                showToolWidget('calculator');
+            } else if (lower.includes('indíts zenét') || lower.includes('kapcsold be a zenét') || lower.includes('zenelejátszás') || lower.includes('zenét kér')) {
+                handleSystemAction('music_play');
+            } else if (lower.includes('állítsd le a zenét') || lower.includes('állítsd meg a zenét') || lower.includes('zene állj') || lower.includes('némítsd el a zenét')) {
+                handleSystemAction('music_pause');
+            } else if (lower.includes('következő zene') || lower.includes('következő adó') || lower.includes('másik zene') || lower.includes('következő szám')) {
+                handleSystemAction('music_next');
+            }
+
+            sendMessageFromText(text, text);
+        }
+
+        async function sendMessageFromText(promptText, displayText) {
+            isConversationStarted = true; 
+            consecutiveProactiveCount = 0;
+            clearProactiveTimer();
+
+            appendMessage("Ön", displayText, "user", false);
+            saveHistory("user", promptText);
+            
+            const sendBtn = document.getElementById('send-btn');
+            sendBtn.disabled = true;
+            sendBtn.classList.add('opacity-50');
+
+            showLoading();
+
+            try {
+                const messagesToSend = [ { role: "system", content: getSystemPrompt() }, ...chatHistory ];
+                const botReply = await fetchAIResponse(messagesToSend, 0, false, liveStream);
+                hideLoading();
+                
+                                const msgId = Date.now();
+                const extracted = extractSpecials(botReply, msgId);
+                appendMessage("BOTO", extracted.text, "ai", true, extracted.inlineHtml, extracted.chartDataObj);
+                
+                if (isHandsFree || config.voiceMode) speakText(extracted.text);
+
+                startProactiveTimer(extracted.text, promptText);
+                compactHistory();
+            } catch (error) {
+                hideLoading();
+                chatHistory.pop(); safeSet('botoHistory', JSON.stringify(chatHistory));
+                appendMessage("Rendszerhiba", error.message, "error", false);
+                if (isHandsFree) setTimeout(() => startListening(), 1500);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.classList.remove('opacity-50');
+            }
+        }
+    </script>
+</head>
+
+<body class="flex flex-col h-[100dvh] font-sans text-neutral-200 overflow-hidden relative">
+
+    <!-- Zárképernyő -->
+    <div id="lock-screen" class="hidden absolute inset-0 bg-neutral-950 z-[100] flex flex-col items-center justify-center">
+        <div class="w-[5rem] h-[5rem] rounded-full bg-theme-dim border-2 border-theme flex items-center justify-center shadow-theme mb-[2rem] animate-pulse">
+            <i class="fas fa-lock text-theme text-[1.875rem]"></i>
+        </div>
+        <h2 class="text-[1.5rem] font-bold mb-[0.5rem]">BOTO OS Védett Mód</h2>
+        <p class="text-neutral-500 mb-[2rem]">Kérem, adja meg a PIN kódját, Uram.</p>
+        <div class="flex gap-[1rem]">
+            <input type="password" id="lock-pin" maxlength="4" class="w-[8rem] bg-neutral-900 border-2 border-neutral-800 rounded-lg text-center text-[1.5rem] tracking-widest py-[0.75rem] focus:outline-none focus:border-theme transition-colors text-white" onkeyup="if(event.key==='Enter') checkPin()">
+            <button onclick="checkPin()" class="bg-theme text-black font-bold px-[1.5rem] rounded-lg hover:brightness-110"><i class="fas fa-unlock"></i></button>
+        </div>
+    </div>
+
+    <!-- Fókusz Képernyő -->
+    <div id="focus-screen" class="hidden absolute inset-0 bg-black z-[90] flex flex-col items-center justify-center">
+        <h1 class="text-theme text-[1.5rem] tracking-[0.5em] uppercase font-bold mb-[3rem] opacity-50">Fókusz Mód</h1>
+        <div id="focus-timer" class="text-[8rem] font-black text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.2)] font-mono">25:00</div>
+        <button onclick="exitFocusMode()" class="mt-[4rem] px-[2rem] py-[0.75rem] border border-neutral-800 text-neutral-500 hover:text-white hover:border-white transition-all rounded-full uppercase tracking-widest text-[0.875rem]">Megszakítás</button>
+    </div>
+
+    <!-- Drag & Drop Zóna -->
+    <div id="drop-zone" class="absolute inset-0 z-[80] flex-col items-center justify-center border-4 border-dashed border-theme m-[1rem] rounded-3xl">
+        <i class="fas fa-file-upload text-[5rem] text-theme mb-[1rem] animate-bounce"></i>
+        <h2 class="text-[1.5rem] font-bold text-white drop-shadow-md">Ejtse ide a fájlt a beolvasáshoz!</h2>
+        <p class="text-neutral-400 mt-[0.5rem]">.txt, .csv, vagy markdown fájlok</p>
+    </div>
+
+    <button id="stop-speak-btn" onclick="speechSynthesis.cancel();showStop(false)" class="hidden absolute top-[5rem] left-1/2 -translate-x-1/2 z-[70] bg-theme text-black font-bold px-4 py-2 rounded-full shadow-theme"><i class="fas fa-stop mr-2"></i>Felolvasás leállítása</button>
+    <!-- Lebegő Médiavezérlő -->
+    <div id="media-player-bar" class="hidden absolute bottom-[6rem] left-1/2 -translate-x-1/2 bg-neutral-900/90 backdrop-blur-md border border-theme-dim p-[0.75rem] px-[1.5rem] rounded-full shadow-theme flex items-center gap-[1rem] z-30 transition-all">
+        <button onclick="changeStation(-1)" class="w-[2rem] h-[2rem] rounded-full bg-neutral-800 text-neutral-400 hover:text-theme flex items-center justify-center transition-colors"><i class="fas fa-backward-step"></i></button>
+        <button onclick="togglePlayPause()" id="play-pause-btn" class="w-[3rem] h-[3rem] rounded-full bg-theme text-black flex items-center justify-center hover:brightness-110 transition-all"><i class="fas fa-play ml-1"></i></button>
+        <button onclick="changeStation(1)" class="w-[2rem] h-[2rem] rounded-full bg-neutral-800 text-neutral-400 hover:text-theme flex items-center justify-center transition-colors"><i class="fas fa-forward-step"></i></button>
+        <div class="w-px h-[1.5rem] bg-neutral-700 mx-[0.5rem]"></div>
+        <i class="fas fa-volume-down text-neutral-500 text-[0.8rem]"></i>
+        <input type="range" min="0" max="1" step="0.05" value="0.5" oninput="changeVolume(this.value)" class="w-[5rem]">
+    </div>
+
+    <div id="settings-panel" class="hidden absolute top-[5rem] left-[2rem] w-[24rem] max-h-[calc(100dvh-7rem)] overflow-y-auto hide-scrollbar bg-neutral-900 border border-theme shadow-[0_10px_40px_rgba(0,0,0,0.8)] rounded-xl z-50 p-[1.5rem]">
+        <h2 class="text-[1.2rem] font-bold text-theme mb-[1rem] border-b border-theme-dim pb-[0.5rem] flex items-center justify-between">
+            <span><i class="fas fa-sliders-h mr-2"></i> Rendszervezérlő</span>
+            <button onclick="exportDevLog()" class="text-neutral-600 hover:text-theme transition-colors" title="Fejlesztői Napló letöltése"><i class="fas fa-bug"></i></button>
+        </h2>
+        
+        <div class="mb-[1.5rem] bg-neutral-950 p-[0.75rem] rounded-xl border border-neutral-800">
+            <h3 class="text-[0.8rem] text-neutral-400 font-bold mb-[0.5rem]"><i class="fas fa-brain text-theme mr-1"></i> Állandó Memória & Tények</h3>
+            <textarea id="core-memory-input" class="w-full bg-neutral-900 border border-neutral-800 rounded-lg p-[0.5rem] text-[0.85rem] text-white focus:outline-none focus:border-theme h-24 mb-2 resize-none" placeholder="Ide írja a fix eseményeket, órarendet, vagy fontos adatokat..."></textarea>
+            <div class="flex justify-between items-center">
+                <input type="file" id="memory-file-input" class="hidden" accept=".txt,.csv,.md" onchange="importMemoryFile(event)">
+                <button onclick="document.getElementById('memory-file-input').click()" class="text-[0.75rem] bg-neutral-800 hover:bg-neutral-700 text-neutral-300 px-3 py-1 rounded-lg transition-colors"><i class="fas fa-file-import mr-1"></i> Fájl beolvasása ide</button>
+            </div>
+        </div>
+
+        <div class="mb-[1rem] bg-neutral-950 p-[0.75rem] rounded-xl border border-neutral-800">
+            <h3 class="text-[0.7rem] text-neutral-500 uppercase font-bold tracking-widest mb-2 flex items-center justify-between">
+                <span>Napi Limitek (Maradék)</span>
+                <i class="fas fa-chart-pie text-theme opacity-70"></i>
+            </h3>
+            <div class="flex justify-between text-[0.85rem] mb-1">
+                <span class="text-neutral-400">Hátralévő kérés:</span>
+                <span id="limit-req" class="text-theme font-mono tracking-wider font-bold">Várakozás...</span>
+            </div>
+            <div class="flex justify-between text-[0.85rem]">
+                <span class="text-neutral-400">Hátralévő token:</span>
+                <span id="limit-tok" class="text-theme font-mono tracking-wider font-bold">Várakozás...</span>
+            </div>
+        </div>
+
+        <div class="mb-[1.5rem] bg-neutral-950 p-[0.75rem] rounded-xl border border-neutral-800">
+            <h3 class="text-[0.7rem] text-neutral-500 uppercase font-bold tracking-widest mb-2 flex items-center justify-between">
+                <span>Google Naptár</span>
+                <i class="fas fa-calendar-alt text-theme opacity-70"></i>
+            </h3>
+            <div id="cal-status" class="text-[0.8rem] text-neutral-400 mb-2 font-medium">Nincs csatlakoztatva</div>
+            <button onclick="authGoogleCalendar()" class="w-full bg-blue-600 hover:bg-blue-500 text-white text-[0.85rem] font-bold py-[0.4rem] rounded-lg transition-colors flex items-center justify-center gap-2">
+                <i class="fab fa-google"></i> Összekötés
+            </button>
+        </div>
+
+        <div class="mb-[1rem]">
+            <label class="block text-[0.8rem] text-neutral-400 mb-[0.25rem]"><i class="fas fa-key text-theme mr-1"></i> Groq API kulcs (csak ezen az eszközön tárolva)</label>
+            <input type="password" id="api-key-input" autocomplete="off" placeholder="gsk_... (üresen hagyva a mentett marad)" class="w-full bg-neutral-950 border border-neutral-800 rounded-lg p-[0.5rem] text-[0.85rem] text-white focus:outline-none focus:border-theme font-mono">
+        </div>
+        <div class="mb-[1rem]">
+            <label class="block text-[0.8rem] text-neutral-400 mb-[0.25rem]">Aktív AI Modell</label>
+            <select id="model-select" onchange="changeModel(this.value)" class="w-full bg-neutral-950 border border-neutral-800 rounded-lg p-[0.5rem] text-[0.85rem] text-white focus:outline-none focus:border-theme">
+                <option value="">Betöltés...</option>
+            </select>
+        </div>
+
+        <div class="mb-[1rem]">
+            <label class="block text-[0.8rem] text-neutral-400 mb-[0.25rem]">Színtéma</label>
+            <select id="theme-select" class="w-full bg-neutral-950 border border-neutral-800 rounded-lg p-[0.5rem] text-[0.9rem] text-white focus:outline-none focus:border-theme">
+                <option value="#f97316">Narancs (Alap)</option>
+                <option value="#0ea5e9">Cyberpunk Kék</option>
+                <option value="#22c55e">Mátrix Zöld</option>
+                <option value="#f5f5f5">Letisztult Fehér</option>
+            </select>
+        </div>
+
+        <div class="mb-[1rem]">
+            <label class="block text-[0.8rem] text-neutral-400 mb-[0.25rem]">BOTO Személyisége</label>
+            <select id="personality-select" class="w-full bg-neutral-950 border border-neutral-800 rounded-lg p-[0.5rem] text-[0.9rem] text-white focus:outline-none focus:border-theme">
+                <option value="professional">Szigorú, Elegáns Asszisztens</option>
+                <option value="humorous">Laza, Humoros Társ</option>
+            </select>
+        </div>
+
+        <div class="mb-[1.5rem]">
+            <label class="block text-[0.8rem] text-neutral-400 mb-[0.25rem]">Proaktivitás</label>
+            <select id="proactivity-select" class="w-full bg-neutral-950 border border-neutral-800 rounded-lg p-[0.5rem] text-[0.9rem] text-white focus:outline-none focus:border-theme">
+                <option value="15000">Gyors (~15 másodperc)</option>
+                <option value="30000">Normál (~30 másodperc)</option>
+                <option value="60000">Türelmes (~1 perc)</option>
+                <option value="0">Kikapcsolva</option>
+            </select>
+        </div>
+
+        <div class="mb-[1rem]">
+            <label class="block text-[0.8rem] text-neutral-400 mb-[0.25rem]">API végpont / proxy (opcionális)</label>
+            <input type="text" id="api-url-input" placeholder="üres = Groq alapértelmezett" class="w-full bg-neutral-950 border border-neutral-800 rounded-lg p-[0.5rem] text-[0.8rem] text-white focus:outline-none focus:border-theme font-mono">
+        </div>
+        <div class="mb-[1rem]">
+            <label class="block text-[0.8rem] text-neutral-400 mb-[0.25rem]">Felolvasás: hang és sebesség</label>
+            <select id="voice-select" class="w-full bg-neutral-950 border border-neutral-800 rounded-lg p-[0.5rem] text-[0.85rem] text-white mb-2"></select>
+            <select id="voice-rate" class="w-full bg-neutral-950 border border-neutral-800 rounded-lg p-[0.5rem] text-[0.85rem] text-white"><option value="0.8">Lassú</option><option value="1">Normál</option><option value="1.25">Gyors</option><option value="1.5">Nagyon gyors</option></select>
+        </div>
+        <div class="mb-[1.5rem]">
+            <label class="block text-[0.8rem] text-neutral-400 mb-[0.25rem]">Biztonsági PIN (Opcionális)</label>
+            <input type="password" id="pin-input" placeholder="üres = változatlan, x = törlés" maxlength="4" class="w-full bg-neutral-950 border border-neutral-800 rounded-lg p-[0.5rem] text-[0.9rem] text-white focus:outline-none focus:border-theme">
+        </div>
+
+        <div class="flex flex-col gap-[0.5rem] mt-4">
+            <button onclick="saveConfig()" class="w-full bg-theme text-black font-bold py-[0.5rem] rounded-lg hover:opacity-80 transition-opacity">Beállítások Mentése</button>
+            <button onclick="exportChat()" class="w-full bg-neutral-800 text-white py-[0.5rem] rounded-lg border border-neutral-700 hover:border-theme transition-all"><i class="fas fa-file-export mr-2"></i> Beszélgetés Letöltése</button>
+            <button onclick="micDiagnose()" class="w-full bg-neutral-800 text-white py-[0.5rem] rounded-lg border border-neutral-700 hover:border-theme transition-all"><i class="fas fa-microphone mr-2"></i> Mikrofon-diagnosztika</button>
+            <button onclick="exportBackup()" class="w-full bg-neutral-800 text-white py-[0.5rem] rounded-lg border border-neutral-700 hover:border-theme transition-all"><i class="fas fa-download mr-2"></i> Teljes mentés (JSON)</button>
+            <input type="file" id="backup-file-input" class="hidden" accept=".json" onchange="importBackup(event)">
+            <button onclick="document.getElementById('backup-file-input').click()" class="w-full bg-neutral-800 text-white py-[0.5rem] rounded-lg border border-neutral-700 hover:border-theme transition-all"><i class="fas fa-upload mr-2"></i> Visszaállítás mentésből</button>
+            <button onclick="clearChat()" class="w-full bg-red-950/50 text-red-400 py-[0.5rem] rounded-lg border border-red-900 hover:bg-red-900 transition-all"><i class="fas fa-trash-alt mr-2"></i> Beszélgetés Törlése</button>
+        </div>
+    </div>
+
+    <div id="todo-panel" class="hidden absolute top-[5.5rem] right-[2rem] w-[20rem] bottom-[6rem] bg-neutral-950 border border-theme shadow-[0_10px_40px_rgba(0,0,0,0.8)] rounded-xl z-40 flex flex-col overflow-hidden">
+        <div class="bg-theme text-black p-[1rem] flex justify-between items-center shrink-0">
+            <h2 class="font-bold text-[1.1rem]"><i class="fas fa-tasks mr-2"></i> Teendők</h2>
+            <button onclick="toggleTodos()" class="text-black hover:scale-110 transition-transform"><i class="fas fa-times text-[1.2rem]"></i></button>
+        </div>
+        <div id="todo-list-container" class="flex-1 overflow-y-auto p-[1rem] space-y-[0.5rem]"></div>
+        <div class="p-[1rem] bg-neutral-900 border-t border-theme-dim shrink-0">
+            <button onclick="exportTodos()" class="w-full bg-neutral-800 hover:bg-theme hover:text-black transition-colors text-white py-[0.5rem] rounded-lg border border-neutral-700 font-medium text-[0.9rem]"><i class="fas fa-download mr-2"></i> Teendők Mentése</button>
+        </div>
+    </div>
+
+    <div id="calendar-panel" class="hidden absolute top-[5.5rem] right-[2rem] w-[22rem] bottom-[6rem] bg-neutral-950 border border-theme shadow-[0_10px_40px_rgba(0,0,0,0.8)] rounded-xl z-40 flex flex-col overflow-hidden">
+        <div class="bg-theme text-black p-[1rem] flex justify-between items-center shrink-0">
+            <h2 class="font-bold text-[1.1rem]"><i class="fas fa-calendar-alt mr-2"></i> Naptár</h2>
+            <button onclick="toggleCalendar()" class="text-black hover:scale-110 transition-transform"><i class="fas fa-times text-[1.2rem]"></i></button>
+        </div>
+        <div id="calendar-list-container" class="flex-1 overflow-y-auto p-[1rem] space-y-[0.5rem] bg-neutral-950"></div>
+        <div class="p-[1rem] bg-neutral-900 border-t border-theme-dim shrink-0">
+            <button onclick="exportCalendar()" class="w-full bg-neutral-800 hover:bg-theme hover:text-black transition-colors text-white py-[0.5rem] rounded-lg border border-neutral-700 font-medium text-[0.9rem]"><i class="fas fa-download mr-2"></i> Naptár Mentése</button>
+        </div>
+    </div>
+
+    <div id="media-panel" class="hidden absolute top-[5.5rem] right-[2rem] md:right-[23rem] w-[22rem] bottom-[6rem] bg-neutral-950 border border-theme shadow-[0_10px_40px_rgba(0,0,0,0.8)] rounded-xl z-40 flex flex-col overflow-hidden">
+        <div class="bg-neutral-900 border-b border-theme-dim p-[1rem] flex justify-between items-center shrink-0">
+            <h2 class="font-bold text-[1.1rem] text-theme"><i class="fas fa-images mr-2"></i> Médiatár</h2>
+            <button onclick="toggleMedia()" class="text-neutral-400 hover:text-theme transition-colors"><i class="fas fa-times text-[1.2rem]"></i></button>
+        </div>
+        <div id="media-list-container" class="flex-1 overflow-y-auto p-[1rem] bg-neutral-950 flex flex-col gap-4"></div>
+    </div>
+
+    <div id="tools-panel" class="hidden absolute top-[5.5rem] right-[2rem] md:right-[23rem] w-[22rem] max-h-[75vh] bg-neutral-950 border border-theme shadow-[0_10px_40px_rgba(0,0,0,0.8)] rounded-xl z-40 flex flex-col overflow-hidden">
+        <div class="bg-neutral-900 border-b border-theme-dim p-[1rem] flex justify-between items-center shrink-0">
+            <h2 class="font-bold text-[1.1rem] text-theme"><i class="fas fa-toolbox mr-2"></i> Eszközök & Számológép</h2>
+            <button onclick="toggleTools()" class="text-neutral-400 hover:text-theme transition-colors"><i class="fas fa-times text-[1.2rem]"></i></button>
+        </div>
+        
+        <div class="flex flex-wrap gap-1.5 p-2.5 bg-neutral-950 border-b border-neutral-800 shrink-0 justify-center">
+            <button onclick="showToolWidget('calculator')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.75rem] px-3 py-1.5 rounded-full font-medium"><i class="fas fa-calculator mr-1 text-theme"></i> Számológép</button>
+            <button onclick="showToolWidget('clock')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.75rem] px-3 py-1.5 rounded-full font-medium"><i class="fas fa-clock mr-1 text-theme"></i> Óra</button>
+            <button onclick="showToolWidget('stopwatch')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.75rem] px-3 py-1.5 rounded-full font-medium"><i class="fas fa-stopwatch mr-1 text-theme"></i> Stopper</button>
+            <button onclick="showToolWidget('timer', 5)" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.75rem] px-3 py-1.5 rounded-full font-medium"><i class="fas fa-hourglass-half mr-1 text-theme"></i> Időzítő</button>
+        <button onclick="showToolWidget('pomodoro')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.7rem] px-2 py-1 rounded-lg">Pomodoro</button><button onclick="showToolWidget('notes')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.7rem] px-2 py-1 rounded-lg">Jegyzet</button><button onclick="showToolWidget('converter')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.7rem] px-2 py-1 rounded-lg">Átváltó</button><button onclick="showToolWidget('expenses')" class="bg-neutral-900 border border-theme-dim hover:bg-theme hover:text-black transition-colors text-white text-[0.7rem] px-2 py-1 rounded-lg">Költség</button></div>
+        <div id="tools-container" class="flex-1 overflow-y-auto p-[1rem] bg-neutral-950 flex flex-col gap-3">
+            <div id="tools-empty-msg" class="text-[0.8rem] text-neutral-500 italic text-center mt-4">Válasszon egy eszközt a fenti menüből, vagy kérje meg BOTO-t.</div>
+        </div>
+    </div>
+
+    <header class="bg-neutral-950 shadow-[0_10px_30px_rgba(0,0,0,0.5)] px-[2rem] py-[1rem] flex items-center justify-between z-20 shrink-0 border-b border-theme-dim">
+        <div class="flex items-center gap-[1rem] cursor-pointer hover:opacity-80 transition-opacity" onclick="toggleSettings()" title="Rendszerbeállítások">
+            <div class="w-[3.5rem] h-[3.5rem] rounded-full bg-theme text-black flex items-center justify-center shadow-theme shrink-0">
+                <i class="fas fa-cog text-[1.5rem] animate-[spin_10s_linear_infinite]"></i>
+            </div>
+            <div class="hidden sm:block">
+                <h1 class="text-[1.5rem] font-black tracking-tight text-white uppercase drop-shadow-[0_0_8px_rgba(255,255,255,0.2)]">BOTO <span class="text-theme font-normal">OS</span></h1>
+                <div class="flex items-center gap-[0.375rem] mt-[0.125rem]">
+                    <span class="w-[0.625rem] h-[0.625rem] rounded-full bg-theme animate-pulse shadow-theme"></span>
+                    <p id="model-badge" class="text-[0.875rem] text-neutral-400 font-medium tracking-wide">Rendszer inicializálása...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-[0.75rem] overflow-x-auto hide-scrollbar pl-[0.5rem]">
+            <button onclick="fetchNews()" title="Napi Hírek (Telex)" class="w-[3rem] h-[3rem] rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 hover-text-theme hover:border-theme-dim flex items-center justify-center transition-all shadow-sm shrink-0"><i class="fas fa-newspaper text-[1rem]"></i></button>
+            <button onclick="triggerWikiSearch()" title="Wikipédia Gyorselemző" class="w-[3rem] h-[3rem] rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 hover-text-theme hover:border-theme-dim flex items-center justify-center transition-all shadow-sm shrink-0"><i class="fab fa-wikipedia-w text-[1rem]"></i></button>
+            <div class="w-px h-[1.5rem] bg-neutral-800 mx-[0.2rem] shrink-0"></div>
+            
+            <button onclick="toggleMediaPlayer()" title="Fókusz Rádió" class="w-[3rem] h-[3rem] rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 hover-text-theme hover:border-theme-dim flex items-center justify-center transition-all shadow-sm shrink-0"><i class="fas fa-music text-[1rem]"></i></button>
+            <button onclick="toggleMedia()" title="Médiatár (Grafikonok Képek)" class="w-[3rem] h-[3rem] rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 hover-text-theme hover:border-theme-dim flex items-center justify-center transition-all shadow-sm shrink-0"><i class="fas fa-images text-[1rem]"></i></button>
+            <button onclick="toggleTools()" title="Eszközök & Számológép" class="w-[3rem] h-[3rem] rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 hover-text-theme hover:border-theme-dim flex items-center justify-center transition-all shadow-sm shrink-0"><i class="fas fa-toolbox text-[1rem]"></i></button>
+            <button onclick="toggleCalendar()" title="Naptár Panel" class="w-[3rem] h-[3rem] rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 hover-text-theme hover:border-theme-dim flex items-center justify-center transition-all shadow-sm shrink-0"><i class="fas fa-calendar-alt text-[1rem]"></i></button>
+            <button onclick="toggleTodos()" title="Teendők Panel" class="w-[3rem] h-[3rem] rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 hover-text-theme hover:border-theme-dim flex items-center justify-center transition-all shadow-sm shrink-0"><i class="fas fa-list-check text-[1rem]"></i></button>
+            <div class="w-px h-[1.5rem] bg-neutral-800 mx-[0.2rem] shrink-0"></div>
+            
+            <button onclick="toggleVoiceMode()" id="voice-toggle-btn" title="Hangos/Néma Mód" class="w-[3rem] h-[3rem] rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 hover-text-theme hover:border-theme-dim flex items-center justify-center transition-all shadow-sm shrink-0">
+                <i class="fas fa-volume-mute text-[1rem]"></i>
+            </button>
+            
+            <div class="w-px h-[1.5rem] bg-neutral-800 mx-[0.2rem] shrink-0"></div>
+            <button onclick="changeZoom(-1)" title="Kicsinyítés" class="w-[2.75rem] h-[2.75rem] rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 hover-text-theme hover:border-theme-dim flex items-center justify-center transition-all shadow-sm shrink-0"><i class="fas fa-minus text-[1rem]"></i></button>
+            <button onclick="changeZoom(1)" title="Nagyítás" class="w-[2.75rem] h-[2.75rem] rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 hover-text-theme hover:border-theme-dim flex items-center justify-center transition-all shadow-sm shrink-0"><i class="fas fa-plus text-[1rem]"></i></button>
+            <div class="w-px h-[1.5rem] bg-neutral-800 mx-[0.2rem] shrink-0"></div>
+            <button onclick="toggleFullScreen()" title="Teljes képernyő" class="w-[3rem] h-[3rem] rounded-full bg-theme-dim border border-theme-dim text-theme hover-bg-theme flex items-center justify-center transition-all shadow-theme shrink-0"><i id="fullscreen-icon" class="fas fa-expand text-[1rem]"></i></button>
+        </div>
+    </header>
+
+    <main id="main-scroll-area" class="flex-1 overflow-y-auto p-[2rem] scroll-smooth hide-scrollbar relative">
+        <div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[50rem] h-[50rem] rounded-full bg-theme-dim blur-[10rem] pointer-events-none z-0"></div>
+        <div id="chat-container" class="max-w-[56rem] mx-auto flex flex-col pb-[1.5rem] relative z-10"></div>
+    </main>
+
+    <footer class="bg-neutral-950 border-t border-theme-dim p-[1.5rem] pb-[2rem] shrink-0 shadow-[0_-20px_40px_-15px_rgba(0,0,0,0.8)] z-20">
+        <div class="max-w-[56rem] mx-auto">
+            <form id="chat-form" class="relative flex items-center gap-[1rem]">
+                <div class="relative flex-1 flex items-center">
+                    <input type="text" id="user-input" class="w-full bg-neutral-900 border border-neutral-800 rounded-full py-[1rem] pl-[1.5rem] pr-[6.5rem] focus:outline-none focus:ring-1 focus:ring-theme focus:border-theme transition-all text-[1rem] text-white placeholder-neutral-600 shadow-inner" placeholder="Írja be az utasítást, kérdést vagy /wiki keresést..." autocomplete="off">
+                    
+                    <div class="absolute right-[0.5rem] flex gap-1 items-center">
+                        <button type="button" id="mic-btn" onclick="startListening()" class="text-neutral-400 hover-text-theme transition-colors p-[0.5rem]" title="Egyszeri Diktálás"><i id="mic-icon" class="fas fa-microphone text-[1.2rem]"></i></button>
+                        <div class="w-px h-[1rem] bg-neutral-700 mx-1"></div>
+                        <button type="button" id="hands-free-btn" onclick="toggleHandsFree()" class="text-neutral-400 hover-text-theme transition-all p-[0.5rem] rounded-full" title="Kéz Nélküli Mód (Folyamatos)"><i class="fas fa-headset text-[1.2rem]"></i></button>
+                    </div>
+                </div>
+                <button type="submit" id="send-btn" class="h-[3.5rem] px-[2rem] bg-theme hover:brightness-110 text-black rounded-full flex items-center justify-center transition-all shadow-theme flex-shrink-0 disabled:opacity-50 font-bold">
+                    <span class="text-[1rem] mr-[0.5rem]">Küldés</span>
+                    <i class="fas fa-paper-plane text-[0.9rem] relative right-[-1px]"></i>
+                </button>
+            </form>
+        </div>
+    </footer>
+</body>
+</html>

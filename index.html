@@ -108,7 +108,7 @@
         }
 
         (function () { const m = location.hash.match(/key=([^&]+)/); if (m) { try { localStorage.setItem('botoGroqKey', decodeURIComponent(m[1])); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); } })();
-        let GROQ_API_KEY = localStorage.getItem('botoGroqKey') || \1;
+        let GROQ_API_KEY = localStorage.getItem('botoGroqKey') || '';
         const DEFAULT_API = "https://api.groq.com/openai/v1/chat/completions"; let API_URL = localStorage.getItem('botoApiUrl') || DEFAULT_API;
         const GOOGLE_CLIENT_ID = "395665305615-dusrhoisrrgu02c7l1i6a6sekej58bl4.apps.googleusercontent.com";
         
